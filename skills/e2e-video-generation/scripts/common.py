@@ -204,7 +204,7 @@ def fmt_t(s):
     return f"{int(s // 60):02d}:{s % 60:04.1f}"
 
 
-HF_VERSION = os.environ.get("EVG_HYPERFRAMES_VERSION", "0.9.104")      # 本仓库实测通过的版本；可用环境变量覆盖
+HF_VERSION = os.environ.get("EVG_HYPERFRAMES_VERSION", "0.10.49")      # 本仓库实测通过的版本；可用环境变量覆盖
 
 
 def hf_cmd(project=None):

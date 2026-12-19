@@ -1,6 +1,7 @@
 """清单状态与对外计数的一致性。"""
 from __future__ import annotations
 
+import json
 import re
 import unittest
 from collections import Counter
@@ -39,6 +40,29 @@ class DocsConsistency(unittest.TestCase):
             f"{counts['待实现']} 条",
             docs,
         )
+
+    def test_docs_show_current_seven_steps(self):
+        zh = (ROOT / "docs/index.html").read_text(encoding="utf-8")
+        for step in ("收集素材", "写文案", "定风格", "分镜", "动效", "封面", "渲染"):
+            self.assertIn(f"<h4>{step}</h4>", zh)
+        for old in ("选题判断", "审稿定主线", "观众试映", "开头动效", "整片动效", "配音出片"):
+            self.assertNotIn(f"<h4>{old}</h4>", zh)
+
+        en = (ROOT / "docs/en/index.html").read_text(encoding="utf-8")
+        for step in ("Materials", "Script", "Style", "Storyboard", "Motion", "Cover", "Render"):
+            self.assertIn(f"<h4>{step}</h4>", en)
+        for old in ("Topic", "Test screening", "Opening", "Full motion"):
+            self.assertNotIn(f"<h4>{old}</h4>", en)
+
+    def test_hyperframes_default_matches_package_json(self):
+        package = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))
+        common = (SKILL / "scripts/common.py").read_text(encoding="utf-8")
+        match = re.search(
+            r'HF_VERSION = os\.environ\.get\("EVG_HYPERFRAMES_VERSION", "([^"]+)"\)',
+            common,
+        )
+        self.assertIsNotNone(match)
+        self.assertEqual(package["devDependencies"]["hyperframes"], match.group(1))
 
 
 if __name__ == "__main__":

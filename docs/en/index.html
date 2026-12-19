@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>e2e-video-generation · Open-source AI agent pipeline for explainer videos (Claude Code / Codex skill)</title>
-<meta name="description" content="Tell Claude Code or Codex &quot;make a video explaining X&quot; and it produces a knowledge explainer video in 7 gated steps: topic, script, storyboard, AI test audience, HTML motion graphics, voiceover, render. Free and open source.">
+<meta name="description" content="Tell Claude Code or Codex &quot;make a video explaining X&quot; and it produces a knowledge explainer video in 7 gated steps: gather materials, script, style, storyboard, motion, cover, render. Free and open source.">
 <meta name="keywords" content="AI explainer video, AI video generator, educational video, Claude Code skill, Codex skill, agent skills, HTML video, motion graphics, HyperFrames, faceless YouTube, short video automation">
 <link rel="canonical" href="https://lifei68801.github.io/e2e-video-generation/en/">
 <link rel="alternate" hreflang="zh-CN" href="https://lifei68801.github.io/e2e-video-generation/">
@@ -13,7 +13,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="e2e-video-generation">
 <meta property="og:title" content="Make a real explainer video with an AI agent, in 7 gated steps">
-<meta property="og:description" content="Open-source agent pipeline: topic → script → storyboard → AI test audience → motion graphics → voiceover. You approve each step. Works with Claude Code and Codex.">
+<meta property="og:description" content="Open-source agent pipeline: gather materials → script → style → storyboard → motion → cover → render. You approve each step. Works with Claude Code and Codex.">
 <meta property="og:url" content="https://lifei68801.github.io/e2e-video-generation/en/">
 <meta property="og:image" content="https://lifei68801.github.io/e2e-video-generation/media/site/og.jpg">
 <meta property="og:locale" content="en_US">
@@ -78,7 +78,7 @@
   <div class="cost" aria-label="What one video takes">
     <div><b>~1 hour</b><span>Per video, end to end. The agent does most of it; you only look at the hand-offs.</span></div>
     <div><b>7 <small>approvals</small></b><span>One page per step; nothing moves on until you say yes. The script is cheapest to change, so it is settled first.</span></div>
-    <div><b>$0 <small>extra</small></b><span>Nothing beyond your subscription by default: the voice is a free TTS. Voice cloning and lip-sync are optional, pay as you go.</span></div>
+    <div><b>$0 <small>extra</small></b><span>Nothing beyond your subscription by default: the voice is free edge-tts. Paid TTS, voice cloning and lip-sync are optional, pay as you go.</span></div>
     <div><b>Any platform</b><span>Windows (PowerShell or WSL), macOS, Linux. You need a Claude Code or Codex subscription.</span></div>
   </div>
 </div></section>
@@ -90,13 +90,13 @@
     <p class="sub">One-shot video tools generate the whole thing at once; if anything is off, you start over. This runs the other way: editing the script is cheapest, editing visuals costs more, re-recording the voice costs most. So the story is locked first, then the visuals, then voice and render.</p>
   </div>
   <div class="track">
-    <div class="st gate"><i>1</i><h4>Topic</h4><p>What to cover, for whom, and whether it's worth it</p><span class="you">You decide: go or no-go</span></div>
-    <div class="st gate"><i>2</i><h4>Script</h4><p>One-line thesis; every number has a source</p><span class="you">You decide: the script</span></div>
-    <div class="st gate"><i>3</i><h4>Storyboard</h4><p>Three styles side by side, then keyframes</p><span class="you">You decide: the look</span></div>
-    <div class="st"><i>4</i><h4>Test screening</h4><p>AI viewers flag where they'd swipe away</p><span class="you">You see: flagged lines</span></div>
-    <div class="st"><i>5</i><h4>Opening</h4><p>Talking at 0s, the question within 5s</p><span class="you">You see: the first 5s</span></div>
-    <div class="st"><i>6</i><h4>Full motion</h4><p>Plays in the browser; render only when happy</p><span class="you">You see: full preview</span></div>
-    <div class="st"><i>7</i><h4>Voice & render</h4><p>Voice, music, render; another model takes a quiz on it</p><span class="you">You get: the video</span></div>
+    <div class="st gate"><i>1</i><h4>Materials</h4><p>Audience and core question; sources, images, data and facts</p><span class="you">You decide: topic and audience</span></div>
+    <div class="st gate"><i>2</i><h4>Script</h4><p>Line-by-line voiceover and visual notes; a clear thesis, every number sourced</p><span class="you">You decide: thesis and script</span></div>
+    <div class="st gate"><i>3</i><h4>Style</h4><p>Different compositions and motion examples for the same opening</p><span class="you">You decide: the look</span></div>
+    <div class="st gate"><i>4</i><h4>Storyboard</h4><p>Real keyframes aligned to the script; optional AI test screening</p><span class="you">You review: what each shot makes clear</span></div>
+    <div class="st gate"><i>5</i><h4>Motion</h4><p>3s sample, opening 5s, full preview; voice and pauses retimed</p><span class="you">You review: rhythm and sync</span></div>
+    <div class="st gate"><i>6</i><h4>Cover</h4><p>Vertical 3:4 and horizontal 4:3 covers, title, caption and tags</p><span class="you">You review: crops and copy</span></div>
+    <div class="st gate"><i>7</i><h4>Render</h4><p>Master, mixed final and checking results</p><span class="you">You get: the video</span></div>
   </div>
   <div class="costline"><span><b>← cheap to change</b>　a line of script</span><span>a screen of visuals</span><span>re-voice and re-render　<b>expensive →</b></span></div>
 
@@ -108,14 +108,14 @@
 
 <section id="quality"><div class="wrap">
   <div class="head">
-    <div class="kicker">Automatic checks</div>
-    <h2>It finds its own mistakes before you see it</h2>
-    <p class="sub">Anything code can judge never reaches you: whether the voice starts at 0s, blank or frozen screens, too much text, mispronounced words. Failures are fixed and re-checked before hand-off.</p>
+    <div class="kicker">Checks in layers</div>
+    <h2>Checks in layers, from script to final cut</h2>
+    <p class="sub">Anything code can judge never reaches you: whether the voice starts at 0s, blank or frozen screens, too much text, mispronounced words. Failures are fixed and re-checked before hand-off; L2 per-episode checks and L3 independent judges are separate.</p>
   </div>
   <div class="q">
     <div class="layers">
       <div class="layer"><b>Programmatic checks<em>40 defined: 28 running, 6 partial</em></b><p>Pure code, no model: voice start time, black first frame, blank screen, frozen frame, text density, safe area, pronunciation, phrasing, pacing. The rest have thresholds written and scripts on the way.</p></div>
-      <div class="layer"><b>L2 per-episode rubric<em>generated per episode</em></b><p>The episode's key points become a checklist: covered? correct? actually shown? Every pass or fail carries evidence. Then a second model watches only the video and answers 8–15 multiple-choice questions; what it misses wasn't explained.</p></div>
+      <div class="layer"><b>L2 per-episode rubric<em>generated per episode</em></b><p>The episode's key points become materials/rubric.json: covered? correct? actually shown? Every pass or fail carries evidence, and vk rubric check enforces strict. The AI test audience is separate: it flags lines to swipe past or words not understood, as a mirror only.</p></div>
       <div class="layer"><b>L3 independent judges<em>five dimensions</em></b><p>Several models score hook, plain language, visuals, story and sound separately. Used to find problems, not to grade. Sound is skipped unless audio is supplied.</p></div>
     </div>
     <div>
@@ -146,7 +146,7 @@
   <div class="fit">
     <div><b>Science and how-it-works</b><p>AI, tech, history, economics, psychology, health. The pipeline and checks don't care about the field.</p></div>
     <div><b>Faceless creators</b><p>Motion graphics plus voiceover, with an optional bouncing avatar host in the corner.</p></div>
-    <div><b>On-camera creators</b><p>Record one short base clip; the opening, transitions and close are lip-synced automatically.</p></div>
+    <div><b>On-camera creators</b><p>Record one short base clip; lip-sync the opening, transitions and close when needed.</p></div>
     <div><b>No editing team</b><p>You get the video, cover, title and caption. Publishing stays with you.</p></div>
   </div>
   <p class="no">Not a fit: live-action, vlogs, street interviews, or commercial work that needs hand-polished effects frame by frame.</p>
@@ -190,7 +190,7 @@ ln -s "$PWD/e2e-video-generation/skills/e2e-video-generation" ~/.claude/skills/e
   <div class="head"><div class="kicker">FAQ</div><h2>Questions</h2></div>
   <div class="faq">
     <details open><summary>Do I need to code?</summary><p>No. The agent writes the code; you review a page at each of the 7 steps. You do need to be able to install Claude Code or Codex.</p></details>
-    <details open><summary>What does it cost?</summary><p>The repo is free. You need a Claude Code or Codex subscription. The default voice is free; voice cloning (MiniMax) and lip-sync (sync-3) are optional and billed by usage.</p></details>
+    <details open><summary>What does it cost?</summary><p>The repo is free. You need a Claude Code or Codex subscription. The default voice is free edge-tts. Paid TTS (DeepSeek, Volcengine 3.0, Seed Audio), voice cloning (Volcengine 3.0 / MiniMax) and lip-sync (sync-3) are optional and billed by usage.</p></details>
     <details><summary>Only for AI topics?</summary><p>No. The sample above is a geometry question; the pipeline works for any explainer.</p></details>
     <details><summary>How long does one video take?</summary><p>About an hour. It pauses once per step for your approval; the agent runs the rest.</p></details>
     <details><summary>How is this different from one-shot AI video tools?</summary><p>One-shot tools regenerate everything when something is wrong. Here each step is delivered and gated separately, so problems are caught at the cheapest step, and the visuals are HTML motion graphics written for this episode, not a template or a video-generation model.</p></details>

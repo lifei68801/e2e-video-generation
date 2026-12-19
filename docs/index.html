@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>e2e-video-generation · 让 AI 做硬核知识讲解视频的开源 Agent 流水线（Claude Code / Codex）</title>
-<meta name="description" content="说一句「做一条讲 ××× 的视频」，Claude Code 或 Codex 按 7 道工序做出知识讲解短视频：选题、审稿、分镜、AI 观众试映、HTML 动效、配音、出片，每步交页面给你把关。开源免费，适合 AI、科技、历史、财经、心理等科普博主。">
+<meta name="description" content="说一句「做一条讲 ××× 的视频」，Claude Code 或 Codex 按 7 道工序做出知识讲解短视频：收集素材、写文案、定风格、分镜、动效、封面、渲染，每步交页面给你把关。开源免费，适合 AI、科技、历史、财经、心理等科普博主。">
 <meta name="keywords" content="AI做视频,AI知识讲解视频,科普视频制作,AI生成视频,Claude Code skill,Codex skill,Agent Skills,HTML动效视频,HyperFrames,短视频自动化,抖音知识博主,论文讲解视频,e2e video">
 <link rel="canonical" href="https://lifei68801.github.io/e2e-video-generation/">
 <link rel="alternate" hreflang="zh-CN" href="https://lifei68801.github.io/e2e-video-generation/">
@@ -13,7 +13,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="e2e-video-generation">
 <meta property="og:title" content="让 AI 按 7 道工序做一条硬核知识讲解视频">
-<meta property="og:description" content="开源 Agent 流水线：选题 → 审稿 → 分镜 → AI 观众试映 → 动效 → 配音出片，每步你点头才往下走。Claude Code / Codex 通用。">
+<meta property="og:description" content="开源 Agent 流水线：收集素材 → 写文案 → 定风格 → 分镜 → 动效 → 封面 → 渲染，每步你点头才往下走。Claude Code / Codex 通用。">
 <meta property="og:url" content="https://lifei68801.github.io/e2e-video-generation/">
 <meta property="og:image" content="https://lifei68801.github.io/e2e-video-generation/media/site/og.jpg">
 <meta property="og:locale" content="zh_CN">
@@ -24,10 +24,10 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23ff5a1f'/><path d='M12 9l11 7-11 7z' fill='white'/></svg>">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
-{"@type":"SoftwareSourceCode","name":"e2e-video-generation","description":"让 Claude Code / Codex 按 7 道工序做硬核知识讲解视频的开源 Agent 流水线：选题、审稿、分镜、AI 观众试映、HTML 动效、配音、出片。","codeRepository":"https://github.com/lifei68801/e2e-video-generation","url":"https://lifei68801.github.io/e2e-video-generation/","programmingLanguage":["JavaScript","Python","HTML"],"keywords":"AI 视频, 知识讲解视频, Claude Code, Codex, Agent Skills, HTML 动效"},
+{"@type":"SoftwareSourceCode","name":"e2e-video-generation","description":"让 Claude Code / Codex 按 7 道工序做硬核知识讲解视频的开源 Agent 流水线：收集素材、写文案、定风格、分镜、动效、封面、渲染。","codeRepository":"https://github.com/lifei68801/e2e-video-generation","url":"https://lifei68801.github.io/e2e-video-generation/","programmingLanguage":["JavaScript","Python","HTML"],"keywords":"AI 视频, 知识讲解视频, Claude Code, Codex, Agent Skills, HTML 动效"},
 {"@type":"FAQPage","mainEntity":[
 {"@type":"Question","name":"不会写代码能用 e2e-video-generation 吗？","acceptedAnswer":{"@type":"Answer","text":"能。代码由 agent 写，你只在 7 道工序的交付处看页面和拍板。需要会安装 Claude Code 或 Codex，仓库里的上手指南有逐步说明。"}},
-{"@type":"Question","name":"用它做视频要花多少钱？","acceptedAnswer":{"@type":"Answer","text":"仓库本身免费。你需要一个能用 Claude Code 或 Codex 的订阅；默认配音是免费的机器声。声音克隆、对口型是可选的付费服务。"}},
+{"@type":"Question","name":"用它做视频要花多少钱？","acceptedAnswer":{"@type":"Answer","text":"仓库本身免费。你需要一个能用 Claude Code 或 Codex 的订阅；默认配音是免费的 edge-tts。收费 TTS（DeepSeek、火山 3.0、Seed Audio）、声音克隆、对口型都是可选的。"}},
 {"@type":"Question","name":"只能做 AI 题材的视频吗？","acceptedAnswer":{"@type":"Answer","text":"不是。任何知识讲解都适用，页面上有当前 skill 从零生成的新示例。"}},
 {"@type":"Question","name":"做一条视频要多久？","acceptedAnswer":{"@type":"Answer","text":"约 1 小时。7 道工序每道停一次等你点头，其余时间 agent 自己跑。"}},
 {"@type":"Question","name":"和一句话直接出片的 AI 视频工具有什么区别？","acceptedAnswer":{"@type":"Answer","text":"一句话出片工具一次生成整条，不对只能整条重来。e2e-video-generation 把越便宜的步骤放越前面（改稿比改画面便宜，改画面比重配音便宜），每道工序单独交付、单独把关，问题在最便宜的那一步就被拦下。"}}
@@ -86,7 +86,7 @@
   <div class="cost" aria-label="做一条要什么">
     <div><b>约 1 小时</b><span>做一条的总时长。大部分时间 agent 自己跑，你只在交付处看。</span></div>
     <div><b>7 <small>次点头</small></b><span>每道工序交一个页面，你说「可以」才往下。改稿最便宜，所以先定稿。</span></div>
-    <div><b>0 <small>元额外</small></b><span>订阅之外默认不花钱：配音用免费机器声。声音克隆、对口型可选，按用量付费。</span></div>
+    <div><b>0 <small>元额外</small></b><span>订阅之外默认不花钱：配音用免费 edge-tts。收费 TTS、声音克隆、对口型可选，按各自用量计费。</span></div>
     <div><b>全平台</b><span>Windows（PowerShell 或 WSL）、macOS、Linux。要一个能用 Claude Code 或 Codex 的订阅。</span></div>
   </div>
 </div></section>
@@ -98,13 +98,13 @@
     <p class="sub">「一句话出片」一次生成整条，哪里不对只能整条重来。这里反过来：改稿最便宜，改画面次之，重新配音最贵。所以先把讲什么定死，再动画面，最后才配音渲染。</p>
   </div>
   <div class="track">
-    <div class="st gate"><i>1</i><h4>选题判断</h4><p>讲什么、给谁看、值不值得做</p><span class="you">你定：做不做</span></div>
-    <div class="st gate"><i>2</i><h4>审稿定主线</h4><p>一句话主线；每个数字都有出处</p><span class="you">你定：主线和稿子</span></div>
-    <div class="st gate"><i>3</i><h4>分镜</h4><p>三版风格并排，选一版再出关键帧</p><span class="you">你定：画风</span></div>
-    <div class="st"><i>4</i><h4>观众试映</h4><p>几个 AI 各扮一类观众，标出哪句想划走</p><span class="you">你看：哪句被点名</span></div>
-    <div class="st"><i>5</i><h4>开头动效</h4><p>第 0 秒开口，5 秒内摆出问题</p><span class="you">你看：前 5 秒</span></div>
-    <div class="st"><i>6</i><h4>整片动效</h4><p>网页里直接播，满意了才渲染</p><span class="you">你看：整片预览</span></div>
-    <div class="st"><i>7</i><h4>配音出片</h4><p>配音配乐出片；另一个模型看片答题</p><span class="you">你拿到：成片</span></div>
+    <div class="st gate"><i>1</i><h4>收集素材</h4><p>明确观众和主问题，整理原始链接、图片、数据和出处</p><span class="you">你定：讲什么、给谁听</span></div>
+    <div class="st gate"><i>2</i><h4>写文案</h4><p>逐句口播和画面说明；主线清楚，每个数字有出处</p><span class="you">你定：主线和稿子</span></div>
+    <div class="st gate"><i>3</i><h4>定风格</h4><p>同一段开场的不同构图与动效示例，选一版</p><span class="you">你定：画风</span></div>
+    <div class="st gate"><i>4</i><h4>分镜</h4><p>真实关键帧对齐口播；可附 AI 观众试映意见</p><span class="you">你看：镜头是否讲清</span></div>
+    <div class="st gate"><i>5</i><h4>动效</h4><p>3 秒样片、开头 5 秒、整片预览；配音与停顿按真实时长重排</p><span class="you">你看：节奏、发音、同步</span></div>
+    <div class="st gate"><i>6</i><h4>封面</h4><p>横竖两版封面、标题、短文案和话题</p><span class="you">你看：两种裁切和文案</span></div>
+    <div class="st gate"><i>7</i><h4>渲染</h4><p>母版、混音成片和验收结果</p><span class="you">你拿到：成片</span></div>
   </div>
   <div class="costline"><span><b>← 改起来便宜</b>　改一句稿子</span><span>改一屏画面</span><span>重新配音、重渲染　<b>改起来贵 →</b></span></div>
 
@@ -116,14 +116,14 @@
 
 <section id="quality"><div class="wrap">
   <div class="head">
-    <div class="kicker">出片前的自动检查</div>
-    <h2>交给你之前，先自己挑一遍毛病</h2>
-    <p class="sub">能用代码判的不留给人：第 0 秒有没有开口、有没有空屏和卡住的画面、字有没有出界、多音字有没有读错。过不了就自己返工，清零了再给你看。</p>
+    <div class="kicker">出片前后的分层检查</div>
+    <h2>从稿子到成片，分层检查</h2>
+    <p class="sub">能用代码判的不留给人：第 0 秒有没有开口、有没有空屏和卡住的画面、字有没有出界、多音字有没有读错。过不了就自己返工，清零了再给你看；L2 逐期核验和 L3 独立评委另算。</p>
   </div>
   <div class="q">
     <div class="layers">
       <div class="layer"><b>程序检查<em>40 项：28 项已能跑，6 项部分</em></b><p>纯代码，不用模型：第 0 秒开口、首帧黑屏、空屏、画面卡住、字太多、安全区、多音字读音、断句、语速、交接闪候选、重渲染逐帧比对、页面文字与数字核对、转场统计、镜头节奏与标注几何。其余写好了阈值，脚本陆续补。</p></div>
-      <div class="layer"><b>L2 逐期 rubric<em>按这期稿子生成</em></b><p>把这期的知识点列成清单，逐条看「讲到没有、讲对没有、演出来没有」，每个通过/失败都要有证据。再让另一个模型只看成片做 8～15 道选择题，答不上来就是没讲清。</p></div>
+      <div class="layer"><b>L2 逐期 rubric<em>按这期稿子生成</em></b><p>把这期的知识点写成 materials/rubric.json，逐条看「讲到没有、讲对没有、演出来没有」，每个通过/失败都要有证据，vk rubric check 过 strict。AI 观众模拟另用 vk viewer，只当镜子。</p></div>
       <div class="layer"><b>L3 独立评委<em>五个维度</em></b><p>多个模型分开看开头抓力、大白话、画面、故事性、声音；用来找问题，不用来定生死。默认不评声音，加音频后才评。</p></div>
     </div>
     <div>
@@ -154,7 +154,7 @@
   <div class="fit">
     <div><b>科普和原理讲解</b><p>AI、科技、历史、经济、心理、健康都行，流程和检查不挑领域。</p></div>
     <div><b>不想露脸的人</b><p>全程动效加配音，角落可以放一个会跳动的头像主持人。</p></div>
-    <div><b>真人口播博主</b><p>录一次几十秒的出镜底片，开场、转折、收尾自动对口型露脸。</p></div>
+    <div><b>真人口播博主</b><p>录一次几十秒的出镜底片，开场、转折、收尾需要时对口型露脸。</p></div>
     <div><b>没有剪辑团队的人</b><p>成片、封面、标题、文案一起给你，发布留给你自己。</p></div>
   </div>
   <p class="no">不太适合：纯实拍、Vlog、街采，以及需要逐帧手工精修特效的商业片。</p>
@@ -198,7 +198,7 @@ ln -s "$PWD/e2e-video-generation/skills/e2e-video-generation" ~/.claude/skills/e
   <div class="head"><div class="kicker">常见问题</div><h2>常见问题</h2></div>
   <div class="faq">
     <details open><summary>不会写代码能用吗？</summary><p>能。代码由 agent 写，你只在 7 道工序的交付处看页面、拍板。需要会装 Claude Code 或 Codex，<a href="https://github.com/lifei68801/e2e-video-generation/blob/main/docs/上手指南.md">上手指南</a>里有逐步说明。</p></details>
-    <details open><summary>要花多少钱？</summary><p>仓库免费。你需要一个能用 Claude Code 或 Codex 的订阅；默认配音是免费的机器声。想用自己的声音（MiniMax 声音克隆）或加对口型小窗（sync-3），按用量付费，都是可选的。</p></details>
+    <details open><summary>要花多少钱？</summary><p>仓库免费。你需要一个能用 Claude Code 或 Codex 的订阅；默认配音是免费的 edge-tts。收费 TTS（DeepSeek、火山 3.0、Seed Audio）、声音克隆（火山 3.0 / MiniMax）和对口型（sync-3）都是可选的，按各自用量计费。</p></details>
     <details><summary>只能做 AI 题材吗？</summary><p>不是。上面的示例就是一道几何题；流程和检查对任何知识讲解都适用。</p></details>
     <details><summary>做一条要多久？</summary><p>约 1 小时。7 道工序每道停一次等你点头，其余时间 agent 自己跑。</p></details>
     <details><summary>和一句话出片的 AI 视频工具有什么区别？</summary><p>一句话出片一次生成整条，不对只能整条重来。这里每道工序单独交付、单独把关，问题在最便宜的一步就被拦下；画面是按这期内容现写的 HTML 动效，不是套固定模板，也不用视频生成模型。</p></details>
