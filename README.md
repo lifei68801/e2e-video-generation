@@ -168,10 +168,10 @@ VK="$PWD/skills/e2e-video-generation/scripts/vk"
 | 层 | 谁查 | 查什么 |
 | --- | --- | --- |
 | 程序检查 | 纯代码（`vk check`、`vk qa`） | 定义了 40 项，28 项已能跑、6 项部分能跑：第 0 秒开口、首帧黑屏、空屏、画面卡住、字太多、安全区、多音字读音、断句、语速、规格与解码、确定性、响度、旁白覆盖、交接闪候选、重渲染逐帧比对、页面文字占位/说明词/导流、转场类型与占比、页面数字核对、镜头节奏与末元素停留、标注几何；其余写好了阈值，脚本陆续补 |
-| 逐条核对 | 模型判、人抽查 | 按这期稿子列知识点清单，逐条看讲到没有、讲对没有、演出来没有；另一个模型只看成片做 8–15 道选择题 |
-| 审看 | 人 / 模型 | 开头抓力、大白话、画面、故事性、声音，用来找问题，不定生死 |
+| 逐条核对 | 模型判、人抽查；`vk rubric` 校验文件 | 按这期稿子列知识点清单，逐条看讲到没有、讲对没有、演出来没有；另一个模型只看成片做 8–15 道选择题 |
+| 审看 | 人 / 模型；`vk judge` 独立面板 | 开头抓力、大白话、画面、故事性、声音，用来找问题，不定生死 |
 
-完整清单：[06-checklist.md](skills/e2e-video-generation/references/06-checklist.md)。三层结构参考了论文 [VibeVideoBench](https://arxiv.org/abs/2610.35864)，条文按我们的生产经验重写。
+完整清单：[06-checklist.md](skills/e2e-video-generation/references/06-checklist.md)。L2 清单落在 `materials/rubric.json`（`vk rubric init` / `vk rubric check`），`vk deliver` 默认要求 strict 通过；L3 用 `vk judge` 调独立评委，默认不评声音（`--with-audio` 需模型支持）。见 [评审面板](skills/e2e-video-generation/references/11-评审面板.md)。三层结构参考了论文 [VibeVideoBench](https://arxiv.org/abs/2610.35864)，条文按我们的生产经验重写。
 
 改完动效或出片前先运行 `vk timeline <项目>`，生成 `materials/timeline.json`（有 `data-annot` 时另出 `materials/timeline-sheet.png` 对照联系表）；`vk qa` 的 A20 镜头节奏和 A21 标注几何读这份时间线 IR。只想先看几秒动效，用 `vk sample <项目> --from 12 --to 15` 出 `renders/sample.mp4`；它不跑全片闸门。E2E 的 HyperFrames 项目已有母版、改动范围明确且时长不变时，可以只重渲附近的关键帧区间。用 `--out` 保留原片，默认复用原音轨。独立 Canvas 请先核对本片导出器。见[局部渲染与音轨选择](skills/e2e-video-generation/references/04-动效速查.md#局部渲染与音轨选择)。
 

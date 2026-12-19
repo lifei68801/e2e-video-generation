@@ -1,0 +1,50 @@
+{
+  "schema": "e2e-video-generation/rubric-v1",
+  "version": 1,
+  "title": "示例：从一句选题到讲解视频",
+  "requirements": [
+    {
+      "id": "R1",
+      "text": "观众看完能说清 X 和 Y 的区别",
+      "priority": "core",
+      "source": "BRIEF.md"
+    },
+    {
+      "id": "R2",
+      "text": "开头 5 秒抛出具体问题",
+      "priority": "detail",
+      "source": "BRIEF.md"
+    }
+  ],
+  "items": [
+    {
+      "id": "K01",
+      "category": "K",
+      "priority": "core",
+      "requirement": "R1",
+      "statement": "视频是否明确说明 X 和 Y 的区别？",
+      "expected": "至少有一句同时说出 X、Y，并给出一个可复述的区别；画面把两者的差异并排或对照。",
+      "where": "00:18–00:35",
+      "modality": "音画",
+      "verdict": "pass",
+      "evidence": [
+        "00:22 口播：……",
+        "00:24 画面左侧 X / 右侧 Y"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "S01",
+      "category": "S",
+      "priority": "detail",
+      "requirement": "R2",
+      "statement": "开头 5 秒是否抛出具体问题？",
+      "expected": "首句直接给出让观众想知道答案的问题，不用自我介绍。",
+      "where": "00:00–00:05",
+      "modality": "声音",
+      "verdict": "unknown",
+      "evidence": [],
+      "notes": "尚未判定时写 unknown，不要冒充 pass。"
+    }
+  ]
+}

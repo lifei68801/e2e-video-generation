@@ -6,7 +6,8 @@
   2. 开头不自我介绍（A03）：前 15 秒的句子里没有 series.json 的 intro_phrases。
   3. 第一帧不是空画面（A04）：第 0 帧缩成 90×120 灰度，偏离中位灰度超过 24 级的像素占比 ≥ 4%。
   4. 片尾（series.json 的 outro 为 true 时）：最后一幕是 outro，最后一句是签名句。
-  5. 系列包没被改动（lock_pack 为 true 时）：字幕条、片尾卡、配色变量和模板一致，且 index.html 挂了前两个。
+   5. 系列包没被改动（lock_pack 为 true 时）：字幕条、片尾卡、配色变量和模板一致，且 index.html 挂了前两个。
+   6. L2 逐期 rubric（materials/rubric.json）：存在时校验结构、证据和 strict；--require-rubric 时缺失也算失败。
 """
 from __future__ import annotations
 
@@ -17,6 +18,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import TEMPLATES, Report, find_project, load_series, load_timing, run  # noqa: E402
+import rubric  # noqa: E402
 
 INK_DIFF, INK_MIN = 24, 0.04
 PACK_FILES = ["compositions/captions.html", "compositions/outro.html", "assets/evg-time.js"]
@@ -44,7 +46,7 @@ def first_frame_ink(media):
     return sum(abs(v - bg) > INK_DIFF for v in raw) / len(raw)
 
 
-def check(video, project=None) -> Report:
+def check(video, project=None, require_rubric=False) -> Report:
     r = Report()
     ink = first_frame_ink(video)
     if ink is None:
@@ -65,6 +67,7 @@ def check(video, project=None) -> Report:
         r.warn("gate", "没找到画面项目（materials/timing.json + index.html），只查了第一帧和音轨；用 --project 指定")
         return r
     cfg, T = load_series(p), load_timing(p)
+    r.extend(rubric.report(p, require_file=require_rubric))
     L = T["lines"]
     if L and L[0]["t"] > 0.05:
         r.fail("A02", f"timing.json 第一句从 {L[0]['t']} 秒开始，要 ≤ 0.05")
@@ -111,8 +114,9 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("video")
     ap.add_argument("--project")
+    ap.add_argument("--require-rubric", action="store_true", help="缺 materials/rubric.json 也算失败")
     a = ap.parse_args()
-    rep = check(Path(a.video).resolve(), a.project)
+    rep = check(Path(a.video).resolve(), a.project, require_rubric=a.require_rubric)
     rep.show()
     sys.exit(1 if rep.bad else 0)
 

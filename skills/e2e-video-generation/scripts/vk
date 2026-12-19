@@ -10,6 +10,8 @@
   vk voice-qa <人声成片> | ref …   配音合格线验收；ref 量一位参考主播，生成合格线（见 references/05-配音配乐.md）
   vk check script|opening|video …  三档自查：稿子（配音前）/ 开头（第 0 秒开口、第一帧、可选观众检查）/ 成片
   vk viewer script|opening|frames|panel …  观众模拟（要模型；--dry-run 只看提示词，见 references/10-观众模拟.md）
+  vk judge [项目或成片] …           L3 多模型质量评审面板（独立评委；--dry-run 只看提示词，见 references/11-评审面板.md）
+  vk rubric init|check [项目]       L2 逐期 rubric：新建 / 校验需求覆盖、证据和 strict
   vk pages overview|script|styles|storyboard|panel|cover|workbench [项目]  出给人看的页面：选题概览 / 文案台 / 三版风格 / 分镜页 / 试映报告 / 封面（写到 项目/pages/），workbench 是把它们和动效预览、成片放在一起切 tab 的工作台（项目/workbench.html，其他页面出完自动刷新）
   vk serve [项目] [--port 8765]    本地服务（127.0.0.1）：用 http://127.0.0.1:端口/workbench.html 打开工作台，页面上「提交意见」直达 agent
   vk inbox [项目] --wait [--apply] 阻塞到工作台发来新消息，打印并标记已读；--reply "一句话" 给页面回执
@@ -22,7 +24,7 @@
   vk render [项目]                 用 HyperFrames 渲染整片到 renders/master.mp4（带 --keyframe-interval 1，方便分段重渲）
   vk render-seg <项目> --from 秒 --to 秒   只重渲一段，无损换回成片，并在接缝处和原片比对
   vk qa <成片>                     L1 程序检查：规格、空屏/冻结、运动活跃度、交接闪候选、旁白覆盖、响度、源码确定性、重渲染比对（--against）、时间线节奏与标注几何……
-  vk deliver <成片>                配乐 + 响度归一出片，出完跑 qa --final
+  vk deliver <成片>                配乐 + 响度归一出片，出完跑 qa --final；默认要求 L2 rubric（--skip-rubric 跳过）
 
 每个子命令都支持 -h。环境变量和 key 见仓库根的 .env.example。
 """
@@ -249,7 +251,7 @@ def check(a):
         if not v.exists():
             sys.exit(f"没有 {v}")
         proj = Path(a.project).resolve() if a.project else find_project(v.parent)
-        r.extend(gate.check(v, proj))
+        r.extend(gate.check(v, proj, require_rubric=a.require_rubric))
         if a.tier == "video":
             cfg = load_series(proj)
             r.extend(lint.report(v, cfg["content_crop"], ocr=not a.no_ocr, skip=qa.outro_range(proj)))
@@ -391,7 +393,9 @@ def main():
     p.set_defaults(f=new)
     p = sp.add_parser("check", help="三档自查")
     p.add_argument("tier", choices=["script", "opening", "video"]); p.add_argument("target", help="script：timing.json 或项目目录；opening / video：成片")
-    p.add_argument("--project"); p.add_argument("--no-ocr", action="store_true"); p.set_defaults(f=check)
+    p.add_argument("--project"); p.add_argument("--no-ocr", action="store_true")
+    p.add_argument("--require-rubric", action="store_true", help="缺 materials/rubric.json 也算失败（video）")
+    p.set_defaults(f=check)
     p = sp.add_parser("preview"); p.add_argument("project", nargs="?", default="."); p.set_defaults(f=preview)
     p = sp.add_parser("render"); p.add_argument("project", nargs="?", default="."); p.add_argument("-o", "--out")
     p.add_argument("--quality", default="looks", help="HyperFrames --quality：draft / looks（默认）/ delivery")
@@ -407,6 +411,10 @@ def main():
     p.add_argument("--browser", help="Chrome/Chromium/Edge 可执行文件（默认自动找本机浏览器）")
     p.add_argument("--no-sheet", action="store_true", help="不生成标注对照联系表")
     p.set_defaults(f=timeline)
+    sp.add_parser("rubric", add_help=False)
+    sp.add_parser("judge", add_help=False)
+    if len(sys.argv) > 1 and sys.argv[1] in ("rubric", "judge"):
+        passthru({"rubric": "rubric.py", "judge": "judge.py"}[sys.argv[1]], sys.argv[2:])
     for name, script in (("viewer", "viewer_check.py"), ("pages", "pages.py"), ("voice", "voice.py"), ("voices", "voices.py"), ("voice-clone", "voice_clone.py"), ("lipsync", "lipsync.py"), ("render-seg", "render_seg.py"), ("qa", "qa.py"), ("deliver", "deliver.py"), ("serve", "serve.py"), ("inbox", "serve.py"), ("voice-qa", "voice_qa.py")):
         sp.add_parser(name, add_help=False)
     for name in ("sync", "status"):

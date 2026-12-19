@@ -5,7 +5,8 @@
 
 画面从哪来都行，只要视频里已经有配音音轨（vk render 的产物就是）。
 - 开跑前先过一致性闸门（vk status：文案、配音都是最新，输入的成片比动效 / 配音 / 时间轴都新），--skip-sync-check 跳过；
-- 再过 gate（第 0 秒开口、开头不自我介绍、第一帧非空、片尾、系列包没被改）；有 ✗ 就停。--skip-gate 跳过。
+- 再过 gate（第 0 秒开口、开头不自我介绍、第一帧非空、片尾、系列包没被改、L2 rubric）；有 ✗ 就停。--skip-gate 跳过。
+  L2 要求 materials/rubric.json 存在且 strict 通过；确实没有就加 --skip-rubric。
 - 再按配音合格线验收（vk voice-qa：嘴上语速、每句快慢、小顿、句末 / 句内停顿）；有 ✗ 就停。--skip-voice-qa 跳过
   （只给画面卡死时间、没法按配音排停顿的片子用）。
 - 配乐：--bgm 指定，或 series.json 的 bgm，或环境变量 EVG_BGM；都没有就不配乐（本仓库不带配乐文件，请用你有授权的）。
@@ -59,6 +60,7 @@ def main():
     ap.add_argument("--lufs", type=float, help="目标响度，默认取 series.json（−16）")
     ap.add_argument("--project")
     ap.add_argument("--skip-gate", action="store_true")
+    ap.add_argument("--skip-rubric", action="store_true", help="跳过 L2 materials/rubric.json 闸门（不建议）")
     ap.add_argument("--skip-sync-check", action="store_true", help="跳过一致性闸门（文案、配音最新，成片比上游新）")
     ap.add_argument("--skip-voice-qa", action="store_true", help="跳过配音合格线验收")
     ap.add_argument("--duration", help="时长区间（vk qa 用），如 10-600")
@@ -76,7 +78,7 @@ def main():
             sys.exit("✗ 一致性没过，这条成片可能是旧的（vk status 看详情；确实要出就加 --skip-sync-check）：\n  " + "\n  ".join(bad))
         print("✓ 一致性：文案、配音、成片都是最新")
     if not a.skip_gate:
-        rep = gate.check(src, proj)
+        rep = gate.check(src, proj, require_rubric=not a.skip_rubric)
         rep.show(only_problems=True)
         if rep.bad:
             sys.exit("交片检查没过，先改好再出片（vk check video / 或 --skip-gate）")

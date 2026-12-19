@@ -269,7 +269,7 @@ def embedded_timing(html_path: Path):
 
 
 def status(p: Path):
-    """每一步：s=ok|stale，msg 一句人话，fix 要做什么，cmd 跑什么。顺序：文案 → 分镜 → 动效速览 → 配音 → 成片。"""
+    """每一步：s=ok|stale，msg 一句人话，fix 要做什么，cmd 跑什么。顺序：文案 → 分镜 → 动效速览 → 配音 → 成片；另挂一条 L2 rubric 状态。"""
     st = []
     tp = p / "materials/timing.json"
     timing = json.loads(read(tp) or "{}")
@@ -321,6 +321,19 @@ def status(p: Path):
             st.append(dict(k="vo", name="配音", s="ok", msg=f"配音 {fmt_time(voice_t)}（这条片子配音时还没有逐句记账，只能按时间判断）"))
         else:
             st.append(dict(k="vo", name="配音", s="ok", msg="每句配音都对得上现在的文案"))
+    import rubric
+    rp = p / "materials/rubric.json"
+    rr = rubric.check(p, require_file=False)
+    hard = any(s == "✗" for s, _, _ in rr.items)
+    pending = any(code == "L2-unknown" and s == "△" for s, code, _ in rr.items)
+    if not rp.exists():
+        st.append(dict(k="l2", name="L2 rubric", s="stale", msg="还没有 materials/rubric.json",
+                       fix="生成这一期的逐期清单并逐条判定", cmd="vk rubric init <作品>"))
+    elif hard or pending:
+        st.append(dict(k="l2", name="L2 rubric", s="stale", msg="L2 rubric 有未通过项、缺证据或未判定的核心项",
+                       fix="查看具体条目并修掉", cmd="vk rubric check <作品>"))
+    else:
+        st.append(dict(k="l2", name="L2 rubric", s="ok", msg="L2 rubric 存在，strict 通过"))
     import artifacts
     mp4s = artifacts.films(p)[0]
     if mp4s:
