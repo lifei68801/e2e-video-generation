@@ -1,0 +1,84 @@
+<template>
+  <!-- 结构页骨架：三步流程，先用 focus 压暗其余节点，再切到第二页讲关键一步。
+       复制后把 flow / s-flow 换成当前幕 id。箭头上的 data-annot 供 A21 检查指向。
+       所有 id 都带 s-flow- 前缀，避免出片内联后和其他幕撞名。 -->
+  <style>
+    #s-flow-root { position: absolute; inset: 0; overflow: hidden; background: var(--evg-bg); font-family: var(--evg-font-zh); color: var(--evg-ink); }
+    .plate { position: absolute; inset: 0; overflow: hidden; background: var(--evg-bg); }
+    .plate .inner { position: absolute; left: 80px; right: 80px; top: 240px; }
+    .kicker { display: inline-block; padding: 10px 20px; border: 2px solid var(--evg-accent); border-radius: 999px; color: var(--evg-accent); font: 700 28px/1.2 var(--evg-font-zh); letter-spacing: .08em; opacity: 0; }
+    #s-flow-p1 h1 { margin: 32px 0 0; font: 900 72px/1.2 var(--evg-font-zh); letter-spacing: -.02em; }
+    #s-flow-p1 h1 em { font-style: normal; color: var(--evg-accent); }
+    #s-flow-p1 .flow { margin-top: 30px; }
+    #s-flow-p1 .node { display: grid; grid-template-columns: 96px 1fr; gap: 20px; align-items: center; padding: 20px 28px; border: 2px solid var(--evg-line); border-radius: 20px; background: var(--evg-card); opacity: 0; }
+    #s-flow-p1 .step { color: var(--evg-accent); font: 900 46px/1 var(--evg-font-num); }
+    #s-flow-p1 .node .t { font: 800 38px/1.2 var(--evg-font-zh); }
+    #s-flow-p1 .node .s { margin-top: 4px; color: var(--evg-gray-2); font: 400 28px/1.35 var(--evg-font-zh); }
+    #s-flow-p1 .arrow { margin: 8px 0; text-align: center; color: var(--evg-gray-2); font: 800 30px/1 var(--evg-font-num); opacity: 0; }
+    #s-flow-p2 h1 { margin: 32px 0 0; font: 900 64px/1.24 var(--evg-font-zh); letter-spacing: -.02em; }
+    #s-flow-p2 h1 em { font-style: normal; color: var(--evg-accent); }
+    #s-flow-p2 .quote { display: grid; grid-template-columns: 100px 1fr; gap: 20px; align-items: start; margin-top: 44px; padding: 30px 32px; border: 2px solid var(--evg-accent); border-radius: 24px; background: var(--evg-card); opacity: 0; }
+    #s-flow-p2 .quote .step { color: var(--evg-accent); font: 900 72px/1 var(--evg-font-num); }
+    #s-flow-p2 .quote .q1 { font: 800 44px/1.2 var(--evg-font-zh); }
+    #s-flow-p2 .quote .q2 { margin-top: 12px; color: var(--evg-gray-2); font: 500 34px/1.45 var(--evg-font-zh); }
+    #s-flow-p2 .tip { margin-top: 30px; color: var(--evg-ink); font: 700 34px/1.45 var(--evg-font-zh); opacity: 0; }
+  </style>
+  <div id="s-flow-root" data-composition-id="s-flow" data-width="1080" data-height="1440">
+    <section class="plate" id="s-flow-p1">
+      <div class="inner">
+        <div class="kicker">三步</div>
+        <h1>把一条链路，<br><em>拆成三个动作</em></h1>
+        <div class="flow">
+          <div class="node" id="s-flow-n1"><span class="step">01</span><div><div class="t">收</div><div class="s">把材料收齐</div></div></div>
+          <div class="arrow" data-annot="arrow" data-target="#s-flow-n2" data-annot-dir="down">↓</div>
+          <div class="node" id="s-flow-n2"><span class="step">02</span><div><div class="t">拆</div><div class="s">把问题拆成一句</div></div></div>
+          <div class="arrow" data-annot="arrow" data-target="#s-flow-n3" data-annot-dir="down">↓</div>
+          <div class="node" id="s-flow-n3"><span class="step">03</span><div><div class="t">验</div><div class="s">用事实表对一遍</div></div></div>
+        </div>
+      </div>
+    </section>
+    <section class="plate" id="s-flow-p2" data-transition="wipe-up" data-transition-duration="0.45">
+      <div class="inner">
+        <div class="kicker">关键点</div>
+        <h1>最该盯住的，<br><em>是第二步</em></h1>
+        <div class="quote">
+          <div class="step">02</div>
+          <div><div class="q1">先拆问题</div><div class="q2">把问题说成一句，<br>才知道画面该画什么。</div></div>
+        </div>
+        <div class="tip">一句话说不清，图也画不清。</div>
+      </div>
+    </section>
+  </div>
+  <script>
+    (function () {
+      const S = EVG.scene("flow"), L = EVG.linesOf("flow");
+      const loc = (t) => t - S.t0;
+      const lead = 0.45;
+      const tl = gsap.timeline({ paused: true });
+      EVGMotion.sceneIn(tl, "#s-flow-root", S);
+
+      tl.fromTo("#s-flow-p1 .kicker", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" }, 0);
+      tl.from("#s-flow-p1 h1", { y: 30, filter: "blur(6px)", duration: 0.52, ease: "power3.out" }, 0);
+      tl.fromTo("#s-flow-p1 .node", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.38, stagger: 0.22, ease: "power3.out" }, 0.2);
+      tl.fromTo("#s-flow-p1 .arrow", { opacity: 0 }, { opacity: 1, duration: 0.25, stagger: 0.22, ease: "power2.out" }, 0.42);
+
+      // 三句时跟着第三句切；只有两句时跟着第二句切
+      const pageLine = L.length > 2 ? L[2] : L[1];
+      const p2At = Math.max(0.2, Math.min((pageLine ? loc(pageLine.t) : S.dur * 0.6) - lead, S.dur - 1.9));
+      const focusAt = Math.max(1.2, p2At - 0.55);
+      if (focusAt < p2At - 0.05) {
+        EVGMotion.focus(tl, "#s-flow-n2", focusAt, { others: "#s-flow-p1 .node:not(#s-flow-n2)", dim: 0.28 });
+      }
+      EVGMotion.pageIn(tl, "#s-flow-p2", p2At);
+      const inAt = p2At + lead;
+      tl.fromTo("#s-flow-p2 .kicker", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" }, inAt);
+      tl.from("#s-flow-p2 h1", { y: 28, duration: 0.44, ease: "power3.out" }, inAt);
+      tl.fromTo("#s-flow-p2 .quote", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.42, ease: "power3.out" }, inAt + 0.12);
+      tl.fromTo("#s-flow-p2 .tip", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.36, ease: "power2.out" }, inAt + 0.38);
+      EVGMotion.pulse(tl, "#s-flow-p2 .quote", inAt + 0.68, { times: 1, scale: 1.025 });
+
+      tl.set({}, {}, S.dur);
+      window.__timelines["s-flow"] = tl;
+    })();
+  </script>
+</template>

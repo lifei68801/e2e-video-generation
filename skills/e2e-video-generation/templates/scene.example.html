@@ -1,0 +1,52 @@
+<template>
+  <!-- 一幕 = 一个子 composition。页面切换骨架见 templates/scenes/ 和 04-动效速查.md。挂法见 index.html 的注释：
+       <div id="s-hook" class="clip" data-composition-id="s-hook" data-composition-src="compositions/s-hook.html"
+            data-scene="hook" data-start="0" data-duration="0" data-track-index="2" data-width="1080" data-height="1440" style="z-index:2"></div>
+        data-scene 是 timing.json 里的幕 id；data-start / data-duration 由 tools/sync-timing.mjs 自动改成该幕的起点和时长。
+        本文件里的时间都是「这一幕内部」的秒数（从 0 起）。
+        所有 id 都带本幕前缀（示例是 s-hook-）：出片时各幕会被内联到同一文档，裸 id 会互相串页。复制后把 s-hook 换成当前幕 id。 -->
+  <style>
+    #s-hook-root { position: absolute; inset: 0; overflow: hidden; font-family: var(--evg-font-zh); color: var(--evg-ink); }
+    #s-hook-title { position: absolute; left: 80px; right: 80px; top: 300px; font: 900 78px/1.2 var(--evg-font-zh); opacity: 0; }
+    #s-hook-bar { position: absolute; left: 80px; top: 640px; height: 28px; width: 0; border-radius: 14px; background: var(--evg-accent); }
+    #s-hook-orbit { position: absolute; left: 140px; top: 860px; width: 800px; height: 200px; }
+    #s-hook-orbit i { position: absolute; top: 40px; width: 120px; height: 120px; border-radius: 50%; background: var(--evg-accent); opacity: 0.9; }
+    #s-hook-orbit i:nth-child(2) { background: var(--evg-gray-2); }
+    .dot { position: absolute; top: 760px; width: 56px; height: 56px; border-radius: 50%; background: var(--evg-gray-2); opacity: 0; }
+  </style>
+  <div id="s-hook-root" data-composition-id="s-hook" data-width="1080" data-height="1440">
+    <div id="s-hook-title">这里放这一幕要立住的那句话</div>
+    <div id="s-hook-bar"></div>
+    <div id="s-hook-orbit"><i></i><i></i></div>
+  </div>
+  <script>
+    (function () {
+      const S = EVG.scene("hook"), L = EVG.linesOf("hook");          // 本幕的起止和句子（都来自 timing.json）
+      const loc = (t) => t - S.t0;                                   // 绝对秒 → 本幕内部秒
+      const tl = gsap.timeline({ paused: true });
+      // 幕间叠化：series.json 配了 scene_overlap 时，新幕在上一幕还没结束时淡入；首幕不淡，避免第 0 帧空白
+      EVGMotion.sceneIn(tl, "#s-hook-root", S);
+      // 第一帧就要有内容：标题 0 秒起就在，只做轻微入场，不从空白开始
+      gsap.set("#s-hook-title", { opacity: 1 });
+      tl.from("#s-hook-title", { y: 40, filter: "blur(8px)", duration: 0.5, ease: "power3.out" }, 0);
+      // 进度条在整幕里匀速伸长；每句话开口时在下面落一个点（用 EVG.at 对齐到「念到」的那一刻）
+      tl.to("#s-hook-bar", { width: 920, duration: S.dur, ease: "none" }, 0);
+      L.forEach((l, i) => {
+        const d = document.createElement("div");
+        d.className = "dot"; d.style.left = 80 + i * 90 + "px";
+        document.getElementById("s-hook-root").appendChild(d);
+        tl.fromTo(d, { opacity: 0, scale: 0.3 }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2)" }, loc(l.t));
+        tl.to(d, { backgroundColor: "#ff6a2b", duration: 0.2 }, loc(l.t));
+      });
+      // 一直在动的主体：两个圆在一条线上来回交换位置（一幕里只让一个主体持续运动，其余静止）
+      const swings = Math.max(1, Math.round(S.dur / 2.5));
+      for (let k = 0; k < swings; k++) {
+        const t0 = (k * S.dur) / swings, d = S.dur / swings;
+        tl.fromTo("#s-hook-orbit i:nth-child(1)", { x: k % 2 ? 680 : 0 }, { x: k % 2 ? 0 : 680, duration: d, ease: "sine.inOut" }, t0);
+        tl.fromTo("#s-hook-orbit i:nth-child(2)", { x: k % 2 ? 0 : 680 }, { x: k % 2 ? 680 : 0, duration: d, ease: "sine.inOut" }, t0);
+      }
+      tl.set({}, {}, S.dur);                                          // 把时间线撑到整幕长度
+      window.__timelines["s-hook"] = tl;
+    })();
+  </script>
+</template>

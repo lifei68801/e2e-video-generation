@@ -1,0 +1,12 @@
+<!-- 出镜示例：放进 index.html 的 #root 里（vk lipsync 会自动生成同样的 <video>，放在 AVATAR:BEGIN / END 之间）。
+     要点：<video> 自己带 data-start / data-duration / data-track-index，并且 muted（人声由配音轨播，不用视频自带的声音）；
+     不要给它套有时间的外层；圆窗的圆角、描边写在 <video> 本身上。需要 <link rel="stylesheet" href="assets/evg-avatar.css" />。 -->
+
+<!-- 全屏出镜：第 0 秒起 3.4 秒，盖住舞台，字幕条仍在最上层 -->
+<video id="av-hook" class="clip evg-avatar evg-avatar-full" src="assets/avatar/hook.mp4"
+  data-start="0" data-duration="3.4" data-track-index="25" muted playsinline style="z-index:20;object-position:50% 30%"></video>
+
+<!-- 图旁圆窗：直径 280，放在内容区右下角的空位，图和动效照常在下面 -->
+<video id="av-turn" class="clip evg-avatar evg-avatar-pip" src="assets/avatar/turn.mp4"
+  data-start="41.2" data-duration="5.6" data-track-index="25" muted playsinline
+  style="z-index:21;width:280px;height:280px;left:752px;top:800px;object-position:50% 30%"></video>

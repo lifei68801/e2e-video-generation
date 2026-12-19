@@ -1,0 +1,33 @@
+/* vk pages 共用样式：overview / storyboard / panel。改这里就改全部页面。 */
+:root{--bg:#f6f4ef;--card:#fff;--ink:#222;--mute:#888;--line:#eee;--accent:#c8651b;--soft:#faf7f2}
+body{margin:0;background:var(--bg);font:15px/1.6 -apple-system,"PingFang SC","Noto Sans SC",sans-serif;color:var(--ink)}
+.w{max-width:1480px;margin:0 auto;padding:40px 56px}
+h1{font-size:32px;margin:0 0 6px}.tag{color:var(--mute);font-size:14px}
+h2{font-size:17px;margin:26px 0 10px;color:var(--accent)}h3{font-size:14px;margin:14px 0 4px;color:#555}
+.sub{color:#666;margin:10px 0 18px}
+.main{margin:20px 0 22px;padding:16px 22px;background:var(--card);border-left:5px solid var(--accent);font-size:19px}
+.warn{color:#b3261e}.note{color:#777;font-size:13px;margin:8px 0 0}
+.cols{display:grid;grid-template-columns:1.9fr 1fr;gap:28px}.cols h2{margin-top:0}
+table{width:100%;border-collapse:collapse;background:var(--card);font-size:13.5px}
+td,th{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--soft);color:#777;font-weight:500}a{color:var(--accent)}code{background:var(--soft);padding:0 4px}
+.sc{background:var(--card);padding:6px 14px}.sc div{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line)}
+.sc i{color:var(--mute);font-style:normal;font-size:12px;margin-left:8px}.sc b{color:var(--accent)}
+.tot{margin-top:14px;background:var(--ink);color:#fff;padding:14px 18px;font-size:18px}.tot span{font-size:30px;font-weight:600}
+.tot em{display:block;font-size:12px;font-style:normal;opacity:.7}
+.r{display:flex;gap:28px;background:var(--card);padding:16px;margin-bottom:14px;align-items:center}
+.r img{width:240px;display:block;border:1px solid #ddd}
+.m{color:var(--accent);font-size:13px}.t{font-size:23px;margin:4px 0 8px}
+.skip{margin:-6px 0 14px 268px;color:#999;font-size:14px;line-height:1.5}.skip span{font-size:12px;margin-right:10px}.skip em{display:block;font-style:normal;font-size:12.5px;color:#aaa}
+.h{color:#666;font-size:15px;background:var(--soft);padding:6px 12px;display:inline-block}
+.heat tr.k1 td{background:#fdf3e7}.heat tr.k2 td{background:#f9dcc0;font-weight:600}
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:20px;margin-top:10px}
+.role{background:var(--card);padding:6px 20px 16px}.persona{color:#777;font-size:13px;background:var(--soft);padding:8px 10px}
+pre{white-space:pre-wrap;font:inherit;margin:0}
+.script th:nth-child(-n+3),.script td:nth-child(-n+3){width:1%;white-space:nowrap;padding-right:28px}
+/* styles：三版风格并排，按句对齐成行 */
+.st-g{display:grid;gap:18px;margin-bottom:6px}.st-h{position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:1}
+.st-n{font-size:19px;font-weight:600}.st-n span{display:inline-block;background:var(--accent);color:#fff;width:30px;text-align:center;margin-right:8px}
+.st-d{color:#666;font-size:13.5px;margin-top:4px}
+.st-q{margin:22px 0 8px;font-size:20px}.st-q span{display:block;color:var(--accent);font-size:13px}
+.st-c{background:var(--card);padding:8px;overflow:hidden}.st-c img{width:100%;display:block;border:1px solid #ddd}

@@ -1,0 +1,15 @@
+{
+  "name": "e2e-video-generation",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Node 侧依赖：HyperFrames 渲染器（vk new / vk render 通过 npx 调用，版本钉死）、gsap（本地预览与渲染）、subset-font（可选：中文字体子集化）。",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "doctor": "python3 skills/e2e-video-generation/scripts/vk doctor"
+  },
+  "devDependencies": {
+    "gsap": "3.15.0",
+    "hyperframes": "0.9.104",
+    "subset-font": "2.9.0"
+  }
+}

@@ -1,0 +1,11 @@
+_work/
+.DS_Store
+__pycache__/
+node_modules/
+*.mp4
+*.wav
+*.mp3
+!docs/media/**/*.mp4
+.env
+.agents/
+.claude/

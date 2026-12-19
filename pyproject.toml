@@ -1,0 +1,18 @@
+[project]
+name = "e2e-video-generation"
+version = "0.1.0"
+description = "把论文、文档、产品或原理做成竖屏讲解动效视频的 skill 与工具箱（HyperFrames + edge-tts + ffmpeg）"
+readme = "README.md"
+requires-python = ">=3.9"
+# 必需：vk qa / lint 的图像和音频分析
+dependencies = ["numpy>=1.24"]
+
+[project.optional-dependencies]
+tts = ["edge-tts>=6.1"]                                  # vk voice 的默认引擎（免费，要联网）
+ocr = ["ocrmac>=1.0; sys_platform == 'darwin'"]          # 「同屏汉字过多」检查，仅 macOS
+browser = ["playwright>=1.40", "Pillow>=10"]             # vk timeline 的浏览器取证与联系表
+all = ["edge-tts>=6.1", "ocrmac>=1.0; sys_platform == 'darwin'", "playwright>=1.40", "Pillow>=10"]
+
+# vk 是 skills/e2e-video-generation/scripts/vk 里的脚本，不是 pip 包入口：
+#   ln -s "$PWD/skills/e2e-video-generation/scripts/vk" ~/.local/bin/vk
+# 系统还需要：Node.js >= 22、ffmpeg / ffprobe（含 libx264、loudnorm、ebur128）。用 `vk doctor` 检查。

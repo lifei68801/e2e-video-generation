@@ -1,0 +1,72 @@
+<template>
+  <style>
+    #host-root { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+    #host { position: absolute; left: 0; top: 0; width: 400px; height: 400px; margin: -200px 0 0 -200px; opacity: 0; will-change: transform; }
+    #host-ring { position: absolute; inset: -14px; border-radius: 50%; border: 6px solid var(--evg-accent); opacity: 0; }
+    #host-face { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; box-sizing: border-box;
+      border: 10px solid var(--evg-host-border, var(--evg-accent)); background: var(--evg-bg);
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.28); }
+    #host-face img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  </style>
+  <div id="host-root" data-composition-id="host" data-width="1080" data-height="1440">
+    <div id="host"><div id="host-ring"></div><div id="host-face"><img id="host-img" alt="" /></div></div>
+  </div>
+  <script>
+    // 头像主持人：用一张头像图（如 GitHub 头像）代表出镜人，不需要真人素材、不对口型。
+    // 配置在 series.json 的 host 字段（见 references/09-真人出镜.md「头像主持人」）：
+    //   { "img": "assets/host.png", "keys": [ {"at":"hook", "pos":"c", "size":360}, {"at":"hook.end", "pos":"tr", "size":150}, ... ] }
+    // at：秒数，或「幕id」「幕id.end」「幕id+0.5」「end-1」；pos：tl/tr/bl/br/tc/bc/c 或 [x,y]（圆心像素）；size：直径像素。
+    // 每个关键帧之间平滑放大缩小、移动；旁白在说话时头像轻微跳动，配一圈呼吸光环。全部由时间轴算出，可任意 seek。
+    (function () {
+      const S = EVG.S, T = EVG.T, W = EVG.W, H = EVG.H;
+      const cfg = S.host || {};
+      const tl = gsap.timeline({ paused: true });
+      window.__timelines["host"] = tl;
+      if (!cfg.img || !(cfg.keys || []).length) { tl.set({}, {}, T.total); return; }
+      document.getElementById("host-img").src = cfg.img;
+      const M = cfg.margin || 100; // 角落位置离边距离（3:4 画幅安全区约 80，留余量）
+      function when(a) {
+        if (typeof a === "number") return a;
+        const m = String(a).match(/^([\w-]+?)(\.end)?([+-][\d.]+)?$/);
+        if (!m) return 0;
+        const off = m[3] ? parseFloat(m[3]) : 0;
+        if (m[1] === "end") return T.total + off;
+        if (m[1] === "start") return off;
+        const sc = EVG.scene(m[1]);
+        if (!sc) return off;
+        return (m[2] ? sc.t0 + sc.dur : sc.t0) + off;
+      }
+      function where(pos, size) {
+        if (Array.isArray(pos)) return pos;
+        const r = size / 2, top = (cfg.top_inset || 0) + M + r, bot = H - (cfg.bottom_inset || 0) - M - r;
+        return ({ tl: [M + r, top], tr: [W - M - r, top], bl: [M + r, bot], br: [W - M - r, bot],
+          tc: [W / 2, top], bc: [W / 2, bot], c: [W / 2, H * 0.42] })[pos] || [W - M - r, top];
+      }
+      const keys = cfg.keys.map((k) => {
+        const size = k.size || 150, p = where(k.pos || "tr", size);
+        return { t: Math.max(0, when(k.at)), x: p[0], y: p[1], s: size / 400, hide: !!k.hide, dur: k.dur };
+      }).sort((a, b) => a.t - b.t);
+      const k0 = keys[0];
+      gsap.set("#host", { x: k0.x, y: k0.y, scale: k0.s * 0.6, opacity: 0 });
+      tl.to("#host", { opacity: 1, scale: k0.s, duration: 0.45, ease: "back.out(1.8)" }, k0.t);
+      for (let i = 1; i < keys.length; i++) {
+        const k = keys[i];
+        const d = k.dur || Math.min(0.6, Math.max(0.25, (k.t - keys[i - 1].t) * 0.8));
+        if (k.hide) { tl.to("#host", { opacity: 0, scale: k.s, duration: 0.3, ease: "power2.in" }, k.t); continue; }
+        if (keys[i - 1].hide) tl.set("#host", { x: k.x, y: k.y }, k.t);
+        tl.to("#host", { x: k.x, y: k.y, scale: k.s, opacity: 1, duration: d, ease: "power3.inOut" }, k.t);
+      }
+      // 说话时：脸轻跳 + 光环呼吸（跟旁白每一句走）
+      if (cfg.talk !== false) {
+        T.lines.forEach((L) => {
+          const len = Math.max(0.2, L.end - L.t), beat = 0.26, n = Math.max(1, Math.floor(len / beat));
+          tl.fromTo("#host-face", { scale: 1 }, { scale: 1.045, duration: beat / 2, ease: "sine.inOut", yoyo: true, repeat: n * 2 - 1, immediateRender: false }, L.t);
+          tl.fromTo("#host-ring", { opacity: 0, scale: 1 }, { opacity: 0.55, scale: 1.06, duration: 0.5, ease: "sine.inOut", yoyo: true, repeat: Math.max(1, Math.floor(len / 0.5)) | 1, immediateRender: false }, L.t);
+          tl.set("#host-ring", { opacity: 0 }, L.end);
+          tl.set("#host-face", { scale: 1 }, L.end);
+        });
+      }
+      tl.set({}, {}, T.total);
+    })();
+  </script>
+</template>

@@ -1,0 +1,73 @@
+<template>
+  <!-- 可选跨幕共享层：不带进默认 index。接入方法与配置见 references/04-动效速查.md。 -->
+  <style>
+    #overlay-root { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+    #carry { position: absolute; left: 0; top: 0; width: 180px; height: 180px; margin: -90px 0 0 -90px;
+      display: grid; place-items: center; border-radius: 50%; background: var(--evg-accent);
+      color: var(--evg-paper); box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
+      font-family: var(--evg-font-zh); font-size: 64px; font-weight: 900; letter-spacing: -0.02em;
+      opacity: 0; will-change: transform, opacity; }
+  </style>
+  <div id="overlay-root" data-composition-id="overlay" data-width="1080" data-height="1440">
+    <div id="carry"><span id="carry-text"></span></div>
+  </div>
+  <script>
+    (function () {
+      const S = EVG.S, T = EVG.T, W = EVG.W, H = EVG.H;
+      const cfg = S.overlay || {};
+      const tl = gsap.timeline({ paused: true });
+      window.__timelines = window.__timelines || {};
+      window.__timelines["overlay"] = tl;
+      const el = document.getElementById("carry");
+      const txt = document.getElementById("carry-text");
+      const keys = Array.isArray(cfg.keys) ? cfg.keys : [];
+      if (!el || !keys.length) {
+        if (el) el.style.display = "none";
+        tl.set({}, {}, T.total);
+        return;
+      }
+      if (txt) txt.textContent = cfg.text != null ? String(cfg.text) : "";
+      function when(a) {
+        if (typeof a === "number") return a;
+        const m = String(a).match(/^([\w-]+?)(\.end)?([+-][\d.]+)?$/);
+        if (!m) return 0;
+        const off = m[3] ? parseFloat(m[3]) : 0;
+        if (m[1] === "end") return T.total + off;
+        if (m[1] === "start") return off;
+        const sc = EVG.scene(m[1]);
+        if (!sc) return off;
+        return (m[2] ? sc.t0 + sc.dur : sc.t0) + off;
+      }
+      const M = cfg.margin || 100;
+      function where(pos, size) {
+        if (Array.isArray(pos)) return pos;
+        const r = size / 2, top = M + r, bot = H - M - r;
+        return ({ tl: [M + r, top], tr: [W - M - r, top], bl: [M + r, bot], br: [W - M - r, bot],
+          tc: [W / 2, top], bc: [W / 2, bot], c: [W / 2, H * 0.42] })[pos] || [W - M - r, top];
+      }
+      const ks = keys.map((k) => {
+        const size = k.size || 180;
+        const p = where(k.pos || "tr", size);
+        return { t: Math.max(0, when(k.at)), x: p[0], y: p[1], s: size / 180, hide: !!k.hide, dur: k.dur };
+      }).sort((a, b) => a.t - b.t);
+      const k0 = ks[0];
+      gsap.set(el, { x: k0.x, y: k0.y, scale: k0.s, opacity: 0 });
+      if (!k0.hide) tl.to(el, { opacity: 1, duration: 0.35, ease: "power2.out" }, k0.t);
+      for (let i = 1; i < ks.length; i++) {
+        const k = ks[i], prev = ks[i - 1];
+        const d = k.dur || Math.min(0.7, Math.max(0.35, (k.t - prev.t) * 0.8));
+        if (k.hide) {
+          tl.to(el, { opacity: 0, duration: 0.25, ease: "power2.in" }, k.t);
+          continue;
+        }
+        if (prev.hide) {
+          tl.set(el, { x: k.x, y: k.y, scale: k.s }, k.t);
+          tl.to(el, { opacity: 1, duration: 0.35, ease: "power2.out" }, k.t);
+        } else {
+          tl.to(el, { x: k.x, y: k.y, scale: k.s, opacity: 1, duration: d, ease: "power3.inOut" }, k.t);
+        }
+      }
+      tl.set({}, {}, T.total);
+    })();
+  </script>
+</template>

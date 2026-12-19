@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1280, height=720">
+<title>自动校验拦截</title>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<style>
+@font-face{font-family:"NotoSC";font-weight:500;src:url(assets/fonts/NotoSC-Medium.woff2) format("woff2")}
+@font-face{font-family:"NotoSC";font-weight:700;src:url(assets/fonts/NotoSC-Bold.woff2) format("woff2")}
+:root{--bg:#050607;--ink:#F5F3EF;--g1:#C9CBD0;--g2:#8C9099;--g3:#6B7079;--line:#2E3138;--panel:#0C0D10;--acc:#FF6A2B;--red:#FF4D4F;--green:#3DDC84}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1280px;height:720px;overflow:hidden;background:var(--bg)}
+body{font-family:"NotoSC",sans-serif;font-weight:500;color:var(--ink)}
+#root{position:absolute;left:0;top:0;width:1280px;height:720px;overflow:hidden;
+ background:radial-gradient(900px 500px at 50% 45%,#0d0e11 0%,#050607 70%)}
+#grid{position:absolute;inset:0;opacity:.5;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:64px 64px}
+.abs{position:absolute}
+.acc{color:var(--acc)}
+
+#ttl{left:64px;top:40px;font-size:40px;font-weight:700}
+.chip{top:44px;height:52px;padding:0 18px;border:2px solid #34373E;border-radius:12px;display:flex;align-items:center;gap:12px;font-size:30px;font-weight:700;color:var(--g1);background:#0B0C0E}
+.chip i{width:20px;height:20px;border-radius:10px;background:#3a3d44;display:block}
+#conv{left:64px;top:213px;width:1152px;height:2px;background:var(--line)}
+.post{top:150px;width:10px;height:128px;background:#34373E;border-radius:4px}
+.gtop{top:140px;width:106px;height:12px;background:#34373E;border-radius:6px}
+.barr{top:152px;width:8px;height:126px;background:var(--red);transform-origin:50%% 0;opacity:0}
+.blk{top:288px;width:200px;text-align:center;font-size:32px;font-weight:700;color:var(--red);opacity:0;white-space:nowrap}
+#clip{left:64px;top:169px;width:160px;height:90px;border:3px solid var(--g1);border-radius:12px;background:#14161A}
+#clip i{position:absolute;left:62px;top:25px;border-left:30px solid var(--ink);border-top:18px solid transparent;border-bottom:18px solid transparent}
+#zone{left:64px;top:380px;width:173px;height:180px;border:3px dashed var(--red);background:rgba(255,77,79,.12);border-radius:6px;opacity:0}
+#l1{left:64px;top:326px;font-size:34px;font-weight:700;color:var(--red);opacity:0;white-space:nowrap}
+.wb{top:420px;width:8px;border-radius:4px;background:var(--g1)}
+.tk{top:570px;font-size:30px;color:var(--g2);white-space:nowrap}
+.fr{top:420px;width:88px;height:62px;border:2px solid #34373E;border-radius:8px;background:#14161A;overflow:hidden}
+.fr i{position:absolute;top:20px;width:20px;height:20px;border-radius:10px;background:var(--acc)}
+.fr b{position:absolute;left:12px;bottom:10px;width:46px;height:6px;border-radius:3px;background:var(--g3)}
+#l2{left:560px;top:500px;width:250px;text-align:center;font-size:34px;font-weight:700;color:var(--red);opacity:0;white-space:nowrap}
+#strip{opacity:0}
+#fx6{opacity:0}
+#pass{left:0;top:420px;width:1280px;text-align:center;font-size:84px;font-weight:700;color:var(--green);opacity:0;white-space:nowrap}
+
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="13" data-width="1280" data-height="720">
+<div id="grid"></div>
+<div id="ttl" class="abs">自动校验</div>
+<div id="lp1" class="abs chip" style="left:880px"><i></i>开口</div><div id="lp2" class="abs chip" style="left:1050px"><i></i>空屏</div>
+<div id="conv" class="abs"></div>
+<div id="plA" class="abs post" style="left:355px"></div><div id="prA" class="abs post" style="left:435px"></div><div id="gtA" class="abs gtop" style="left:355px"></div>
+<div id="brA" class="abs barr" style="left:396px"></div><div id="bkA" class="abs blk" style="left:300px">已拦下</div>
+<div id="plB" class="abs post" style="left:795px"></div><div id="prB" class="abs post" style="left:875px"></div><div id="gtB" class="abs gtop" style="left:795px"></div>
+<div id="brB" class="abs barr" style="left:836px"></div><div id="bkB" class="abs blk" style="left:740px">已拦下</div>
+<div id="clip" class="abs"><i></i></div>
+<div id="wave">
+<div id="zone" class="abs"></div><div id="l1" class="abs">前 0.9 秒是平的</div>
+<div id="w0" class="abs wb" style="left:64px;height:40px;top:450px"></div><div id="w1" class="abs wb" style="left:76px;height:100px;top:420px"></div><div id="w2" class="abs wb" style="left:88px;height:114px;top:413px"></div><div id="w3" class="abs wb" style="left:100px;height:62px;top:439px"></div><div id="w4" class="abs wb" style="left:112px;height:66px;top:437px"></div><div id="w5" class="abs wb" style="left:124px;height:105px;top:418px"></div><div id="w6" class="abs wb" style="left:136px;height:84px;top:428px"></div><div id="w7" class="abs wb" style="left:148px;height:39px;top:451px"></div><div id="w8" class="abs wb" style="left:160px;height:54px;top:443px"></div><div id="w9" class="abs wb" style="left:172px;height:34px;top:453px"></div><div id="w10" class="abs wb" style="left:184px;height:35px;top:453px"></div><div id="w11" class="abs wb" style="left:196px;height:50px;top:445px"></div><div id="w12" class="abs wb" style="left:208px;height:87px;top:427px"></div><div id="w13" class="abs wb" style="left:220px;height:87px;top:427px"></div><div id="w14" class="abs wb" style="left:232px;height:39px;top:451px"></div><div id="w15" class="abs wb" style="left:244px;height:96px;top:422px"></div><div id="w16" class="abs wb" style="left:256px;height:109px;top:416px"></div><div id="w17" class="abs wb" style="left:268px;height:67px;top:437px"></div><div id="w18" class="abs wb" style="left:280px;height:74px;top:433px"></div><div id="w19" class="abs wb" style="left:292px;height:105px;top:418px"></div><div id="w20" class="abs wb" style="left:304px;height:77px;top:432px"></div><div id="w21" class="abs wb" style="left:316px;height:34px;top:453px"></div><div id="w22" class="abs wb" style="left:328px;height:41px;top:450px"></div><div id="w23" class="abs wb" style="left:340px;height:33px;top:454px"></div><div id="w24" class="abs wb" style="left:352px;height:45px;top:448px"></div><div id="w25" class="abs wb" style="left:364px;height:58px;top:441px"></div><div id="w26" class="abs wb" style="left:376px;height:91px;top:425px"></div><div id="w27" class="abs wb" style="left:388px;height:84px;top:428px"></div><div id="w28" class="abs wb" style="left:400px;height:33px;top:454px"></div><div id="w29" class="abs wb" style="left:412px;height:98px;top:421px"></div><div id="w30" class="abs wb" style="left:424px;height:116px;top:412px"></div><div id="w31" class="abs wb" style="left:436px;height:69px;top:436px"></div><div id="w32" class="abs wb" style="left:448px;height:76px;top:432px"></div><div id="w33" class="abs wb" style="left:460px;height:97px;top:422px"></div><div id="w34" class="abs wb" style="left:472px;height:64px;top:438px"></div><div id="w35" class="abs wb" style="left:484px;height:31px;top:455px"></div><div id="w36" class="abs wb" style="left:496px;height:45px;top:448px"></div><div id="w37" class="abs wb" style="left:508px;height:45px;top:448px"></div><div id="w38" class="abs wb" style="left:520px;height:48px;top:446px"></div><div id="w39" class="abs wb" style="left:532px;height:59px;top:441px"></div><div id="w40" class="abs wb" style="left:544px;height:90px;top:425px"></div><div id="w41" class="abs wb" style="left:556px;height:77px;top:432px"></div><div id="w42" class="abs wb" style="left:568px;height:41px;top:450px"></div><div id="w43" class="abs wb" style="left:580px;height:108px;top:416px"></div><div id="w44" class="abs wb" style="left:592px;height:118px;top:411px"></div><div id="w45" class="abs wb" style="left:604px;height:64px;top:438px"></div><div id="w46" class="abs wb" style="left:616px;height:70px;top:435px"></div><div id="w47" class="abs wb" style="left:628px;height:84px;top:428px"></div><div id="w48" class="abs wb" style="left:640px;height:61px;top:440px"></div><div id="w49" class="abs wb" style="left:652px;height:40px;top:450px"></div><div id="w50" class="abs wb" style="left:664px;height:44px;top:448px"></div><div id="w51" class="abs wb" style="left:676px;height:51px;top:445px"></div><div id="w52" class="abs wb" style="left:688px;height:45px;top:448px"></div><div id="w53" class="abs wb" style="left:700px;height:55px;top:443px"></div><div id="w54" class="abs wb" style="left:712px;height:93px;top:424px"></div><div id="w55" class="abs wb" style="left:724px;height:87px;top:427px"></div><div id="w56" class="abs wb" style="left:736px;height:50px;top:445px"></div><div id="w57" class="abs wb" style="left:748px;height:111px;top:415px"></div><div id="w58" class="abs wb" style="left:760px;height:113px;top:414px"></div><div id="w59" class="abs wb" style="left:772px;height:53px;top:444px"></div><div id="w60" class="abs wb" style="left:784px;height:65px;top:438px"></div><div id="w61" class="abs wb" style="left:796px;height:87px;top:427px"></div><div id="w62" class="abs wb" style="left:808px;height:63px;top:439px"></div><div id="w63" class="abs wb" style="left:820px;height:42px;top:449px"></div><div id="w64" class="abs wb" style="left:832px;height:38px;top:451px"></div><div id="w65" class="abs wb" style="left:844px;height:51px;top:445px"></div><div id="w66" class="abs wb" style="left:856px;height:37px;top:452px"></div><div id="w67" class="abs wb" style="left:868px;height:63px;top:439px"></div><div id="w68" class="abs wb" style="left:880px;height:105px;top:418px"></div><div id="w69" class="abs wb" style="left:892px;height:91px;top:425px"></div><div id="w70" class="abs wb" style="left:904px;height:52px;top:444px"></div><div id="w71" class="abs wb" style="left:916px;height:107px;top:417px"></div><div id="w72" class="abs wb" style="left:928px;height:102px;top:419px"></div><div id="w73" class="abs wb" style="left:940px;height:50px;top:445px"></div><div id="w74" class="abs wb" style="left:952px;height:73px;top:434px"></div><div id="w75" class="abs wb" style="left:964px;height:87px;top:427px"></div><div id="w76" class="abs wb" style="left:976px;height:59px;top:441px"></div><div id="w77" class="abs wb" style="left:988px;height:37px;top:452px"></div><div id="w78" class="abs wb" style="left:1000px;height:36px;top:452px"></div><div id="w79" class="abs wb" style="left:1012px;height:53px;top:444px"></div><div id="w80" class="abs wb" style="left:1024px;height:46px;top:447px"></div><div id="w81" class="abs wb" style="left:1036px;height:74px;top:433px"></div><div id="w82" class="abs wb" style="left:1048px;height:110px;top:415px"></div><div id="w83" class="abs wb" style="left:1060px;height:88px;top:426px"></div><div id="w84" class="abs wb" style="left:1072px;height:48px;top:446px"></div><div id="w85" class="abs wb" style="left:1084px;height:101px;top:420px"></div><div id="w86" class="abs wb" style="left:1096px;height:105px;top:418px"></div><div id="w87" class="abs wb" style="left:1108px;height:54px;top:443px"></div><div id="w88" class="abs wb" style="left:1120px;height:75px;top:433px"></div><div id="w89" class="abs wb" style="left:1132px;height:79px;top:431px"></div><div id="w90" class="abs wb" style="left:1144px;height:48px;top:446px"></div><div id="w91" class="abs wb" style="left:1156px;height:27px;top:457px"></div><div id="w92" class="abs wb" style="left:1168px;height:44px;top:448px"></div><div id="w93" class="abs wb" style="left:1180px;height:66px;top:437px"></div><div id="w94" class="abs wb" style="left:1192px;height:50px;top:445px"></div><div id="w95" class="abs wb" style="left:1204px;height:78px;top:431px"></div>
+<div class="abs tk" style="left:64px">0 s</div><div class="abs tk" style="left:256px">1 s</div><div class="abs tk" style="left:448px">2 s</div>
+</div>
+<div id="strip" class="abs" style="left:0;top:0;width:1280px;height:720px">
+<div id="fr0" class="abs fr" style="left:64px"><i style="left:8px"></i><b></b></div>
+<div id="fr1" class="abs fr" style="left:160px"><i style="left:21px"></i><b></b></div>
+<div id="fr2" class="abs fr" style="left:256px"><i style="left:34px"></i><b></b></div>
+<div id="fr3" class="abs fr" style="left:352px"><i style="left:47px"></i><b></b></div>
+<div id="fr4" class="abs fr" style="left:448px"><i style="left:10px"></i><b></b></div>
+<div id="fr5" class="abs fr" style="left:544px"><i style="left:23px"></i><b></b></div>
+<div id="fr6" class="abs fr" style="left:640px"></div>
+<div id="fr7" class="abs fr" style="left:736px"><i style="left:49px"></i><b></b></div>
+<div id="fr8" class="abs fr" style="left:832px"><i style="left:12px"></i><b></b></div>
+<div id="fr9" class="abs fr" style="left:928px"><i style="left:25px"></i><b></b></div>
+<div id="fr10" class="abs fr" style="left:1024px"><i style="left:38px"></i><b></b></div>
+<div id="fr11" class="abs fr" style="left:1120px"><i style="left:51px"></i><b></b></div>
+<div id="fx6" class="abs fr" style="left:640px;border-color:transparent;background:transparent"><i style="left:34px"></i><b></b></div>
+<div id="l2" class="abs">空屏 1 帧</div>
+</div>
+<div id="pass" class="abs">全部通过 ✓</div>
+
+</div>
+<script>
+window.__timelines = window.__timelines || {};
+const tl = gsap.timeline({ paused: true });
+
+const RED = "#FF4D4F", GREEN = "#3DDC84", DIM = "#34373E";
+const lamp = (id, c, t) => {
+  tl.to("#"+id, { borderColor:c, duration:0.25 }, t);
+  tl.to("#"+id+" i", { backgroundColor:c, boxShadow:"0 0 14px "+c, duration:0.25 }, t);
+};
+const gate = (k, c, t) => {
+  tl.to(["#pl"+k, "#pr"+k, "#gt"+k], { backgroundColor:c, duration:0.25 }, t);
+};
+// 初始：波形前 14 根是平的
+for (let i = 0; i < 14; i++) gsap.set("#w"+i, { scaleY: 4 / (parseFloat(document.getElementById("w"+i).style.height)) });
+// 成片进门
+tl.fromTo("#clip", { x:0 }, { x:106, duration:1.4, ease:"power2.out" }, 0.2);
+tl.fromTo("#zone", { opacity:0 }, { opacity:1, duration:0.3 }, 0.9);
+tl.fromTo("#l1", { opacity:0, y:-8 }, { opacity:1, y:0, duration:0.3 }, 1.0);
+// 拦下
+tl.fromTo("#brA", { opacity:1, scaleY:0 }, { scaleY:1, duration:0.2, ease:"power3.in" }, 1.8);
+gate("A", RED, 1.8); lamp("lp1", RED, 1.85);
+tl.fromTo("#bkA", { opacity:0, y:-8 }, { opacity:1, y:0, duration:0.25 }, 2.0);
+tl.fromTo("#clip", { x:106 }, { x:92, duration:0.08, yoyo:true, repeat:5, ease:"sine.inOut", immediateRender:false }, 2.0);
+tl.fromTo("#zone", { scale:1 }, { scale:1.02, duration:0.3, yoyo:true, repeat:5, ease:"sine.inOut" }, 2.0);
+// 修好：波形从 0 秒起
+tl.to(["#zone","#l1","#bkA"], { opacity:0, duration:0.3 }, 4.0);
+for (let i = 0; i < 14; i++) tl.to("#w"+i, { scaleY:1, duration:0.3, ease:"back.out(1.6)" }, 4.0 + i*0.035);
+tl.to("#clip", { x:106, duration:0.01 }, 4.5);
+gate("A", GREEN, 4.6); lamp("lp1", GREEN, 4.6);
+tl.to("#brA", { scaleY:0, opacity:0, duration:0.3 }, 4.9);
+tl.to("#clip", { x:546, duration:1.2, ease:"power2.inOut" }, 5.0);
+// 切到逐帧条
+tl.to("#wave", { opacity:0, duration:0.3 }, 4.9);
+tl.to("#strip", { opacity:1, duration:0.4 }, 5.0);
+tl.fromTo("[id^=fr]", { y:14 }, { y:0, duration:0.3, stagger:0.03 }, 5.0);
+// 空屏帧标红 + 拦下
+tl.to("#fr6", { borderColor:RED, backgroundColor:"rgba(255,77,79,.18)", duration:0.25 }, 6.0);
+tl.fromTo("#l2", { opacity:0, y:-8 }, { opacity:1, y:0, duration:0.25 }, 6.1);
+tl.fromTo("#brB", { opacity:1, scaleY:0 }, { scaleY:1, duration:0.2, ease:"power3.in" }, 6.3);
+gate("B", RED, 6.3); lamp("lp2", RED, 6.35);
+tl.fromTo("#bkB", { opacity:0, y:-8 }, { opacity:1, y:0, duration:0.25 }, 6.5);
+tl.fromTo("#fr6", { scale:1 }, { scale:1.18, duration:0.25, yoyo:true, repeat:5, ease:"sine.inOut" }, 6.5);
+// 修好
+tl.to(["#l2","#bkB"], { opacity:0, duration:0.3 }, 8.0);
+tl.fromTo("#fx6", { opacity:0, scale:0.6 }, { opacity:1, scale:1, duration:0.35, ease:"back.out(2)" }, 8.0);
+tl.to("#fr6", { borderColor:"#34373E", backgroundColor:"#14161A", duration:0.3 }, 8.2);
+gate("B", GREEN, 8.4); lamp("lp2", GREEN, 8.4);
+tl.to("#brB", { scaleY:0, opacity:0, duration:0.3 }, 8.7);
+tl.to("#clip", { x:966, duration:1.2, ease:"power2.inOut" }, 8.8);
+// 全绿通过
+tl.to("#strip", { opacity:0, duration:0.4 }, 9.8);
+tl.fromTo("#pass", { opacity:0, scale:0.85 }, { opacity:1, scale:1, duration:0.5, ease:"back.out(1.6)" }, 10.0);
+tl.fromTo("#pass", { y:0 }, { y:-6, duration:0.9, yoyo:true, repeat:1, ease:"sine.inOut" }, 10.6);
+
+window.__timelines["main"] = tl;
+tl.seek(0);
+/* 直接用浏览器打开（含 GitHub Pages）时自动循环播放；渲染器走逐帧 seek，不受影响 */
+if (!navigator.webdriver) {
+  const fit = () => { document.body.style.zoom = Math.min(innerWidth / 1280, innerHeight / 720); };
+  fit(); addEventListener("resize", fit);
+  tl.eventCallback("onComplete", () => tl.restart());
+  tl.play();
+}
+</script>
+</body>
+</html>

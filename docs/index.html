@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>e2e-video-generation · 让 AI 做硬核知识讲解视频的开源 Agent 流水线（Claude Code / Codex）</title>
+<meta name="description" content="说一句「做一条讲 ××× 的视频」，Claude Code 或 Codex 按 7 道工序做出知识讲解短视频：选题、审稿、分镜、AI 观众试映、HTML 动效、配音、出片，每步交页面给你把关。开源免费，适合 AI、科技、历史、财经、心理等科普博主。">
+<meta name="keywords" content="AI做视频,AI知识讲解视频,科普视频制作,AI生成视频,Claude Code skill,Codex skill,Agent Skills,HTML动效视频,HyperFrames,短视频自动化,抖音知识博主,论文讲解视频,e2e video">
+<link rel="canonical" href="https://lifei68801.github.io/e2e-video-generation/">
+<link rel="alternate" hreflang="zh-CN" href="https://lifei68801.github.io/e2e-video-generation/">
+<link rel="alternate" hreflang="en" href="https://lifei68801.github.io/e2e-video-generation/en/">
+<meta name="theme-color" content="#14110f">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="e2e-video-generation">
+<meta property="og:title" content="让 AI 按 7 道工序做一条硬核知识讲解视频">
+<meta property="og:description" content="开源 Agent 流水线：选题 → 审稿 → 分镜 → AI 观众试映 → 动效 → 配音出片，每步你点头才往下走。Claude Code / Codex 通用。">
+<meta property="og:url" content="https://lifei68801.github.io/e2e-video-generation/">
+<meta property="og:image" content="https://lifei68801.github.io/e2e-video-generation/media/site/og.jpg">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="e2e-video-generation · 让 AI 做硬核知识讲解视频">
+<meta name="twitter:description" content="7 道工序、每道都有人把关的开源视频 Agent 流水线。Claude Code / Codex 通用。">
+<meta name="twitter:image" content="https://lifei68801.github.io/e2e-video-generation/media/site/og.jpg">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23ff5a1f'/><path d='M12 9l11 7-11 7z' fill='white'/></svg>">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"SoftwareSourceCode","name":"e2e-video-generation","description":"让 Claude Code / Codex 按 7 道工序做硬核知识讲解视频的开源 Agent 流水线：选题、审稿、分镜、AI 观众试映、HTML 动效、配音、出片。","codeRepository":"https://github.com/lifei68801/e2e-video-generation","url":"https://lifei68801.github.io/e2e-video-generation/","programmingLanguage":["JavaScript","Python","HTML"],"keywords":"AI 视频, 知识讲解视频, Claude Code, Codex, Agent Skills, HTML 动效"},
+{"@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"不会写代码能用 e2e-video-generation 吗？","acceptedAnswer":{"@type":"Answer","text":"能。代码由 agent 写，你只在 7 道工序的交付处看页面和拍板。需要会安装 Claude Code 或 Codex，仓库里的上手指南有逐步说明。"}},
+{"@type":"Question","name":"用它做视频要花多少钱？","acceptedAnswer":{"@type":"Answer","text":"仓库本身免费。你需要一个能用 Claude Code 或 Codex 的订阅；默认配音是免费的机器声。声音克隆、对口型是可选的付费服务。"}},
+{"@type":"Question","name":"只能做 AI 题材的视频吗？","acceptedAnswer":{"@type":"Answer","text":"不是。历史、财经、心理等任何知识讲解都适用，页面上有三条非 AI 题材的样片。"}},
+{"@type":"Question","name":"做一条视频要多久？","acceptedAnswer":{"@type":"Answer","text":"约 1 小时。7 道工序每道停一次等你点头，其余时间 agent 自己跑。"}},
+{"@type":"Question","name":"和一句话直接出片的 AI 视频工具有什么区别？","acceptedAnswer":{"@type":"Answer","text":"一句话出片工具一次生成整条，不对只能整条重来。e2e-video-generation 把越便宜的步骤放越前面（改稿比改画面便宜，改画面比重配音便宜），每道工序单独交付、单独把关，问题在最便宜的那一步就被拦下。"}}
+]}]}
+</script>
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<script>window.SITE_TEXT={copied:'已复制，粘贴给 Claude Code 或 Codex 即可。顺手',star:'点个 Star'}</script>
+
+<nav id="nav"><div class="wrap">
+  <a class="logo" href="#top"><i></i>e2e-video-generation</a>
+  <div class="links">
+    <a href="#samples">样片</a><a href="#pipeline">怎么做</a><a href="#install">安装</a><a href="#builders">给做工具的人</a><a href="#faq">常见问题</a><a href="en/" hreflang="en">English</a>
+  </div>
+  <a class="star" href="https://github.com/lifei68801/e2e-video-generation" data-star><svg viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>Star<span class="n" data-count></span></a>
+</div></nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <span class="badge"><b>开源</b>Claude Code / Codex 通用的视频 Agent Skill</span>
+    <h1>说一句选题，<br>AI 做出一条<em>讲得清</em>的知识视频</h1>
+    <p class="lede">跟 Claude Code 或 Codex 说「做一条讲 ××× 的视频」，它按 <b>7 道工序</b>做到出片：每道交一个页面给你看，<b>你点头才往下走</b>。</p>
+    <div class="ctas">
+      <button class="btn primary" data-copy="agent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>复制安装指令，发给 AI</button>
+      <a class="btn" href="https://github.com/lifei68801/e2e-video-generation" data-star><svg viewBox="0 0 24 24" fill="#f5b300"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>在 GitHub 上 Star</a>
+    </div>
+    <div class="facts"><span>不用剪辑软件</span><span>不用视频生成模型</span><span>不露脸也能做</span><span>约 1 小时一条</span></div>
+  </div>
+
+  <div class="reel" aria-label="用 e2e-video-generation 做出、已发布的样片">
+    <a class="clip" href="https://www.douyin.com/video/7699898193374416169" target="_blank" rel="noopener"><div class="v"><video data-auto src="media/site/gen01-noise.mp4" poster="media/site/gen01-noise.jpg" muted loop playsinline preload="metadata"></video><span class="play">抖音看有声版 ↗</span></div><p>生成式模型是如何生图的？</p></a>
+    <a class="clip" href="https://www.douyin.com/video/7702450086890048768" target="_blank" rel="noopener"><div class="v"><video data-auto src="media/site/vlm-15min.mp4" poster="media/site/vlm-15min.jpg" muted loop playsinline preload="metadata"></video><span class="play">抖音看有声版 ↗</span></div><p>15 分钟看懂多模态大模型怎么看图</p></a>
+    <a class="clip" href="https://www.douyin.com/video/7702076331831446827" target="_blank" rel="noopener"><div class="v"><video data-auto src="media/site/gen07-ref-image.mp4" poster="media/site/gen07-ref-image.jpg" muted loop playsinline preload="metadata"></video><span class="play">抖音看有声版 ↗</span></div><p>文生图 / 图生图架构有何区别？</p></a>
+    <div class="clip"><div class="v"><video data-auto src="media/site/var.mp4" poster="media/site/var.jpg" muted loop playsinline preload="metadata"></video><span class="tag">真人对口型小窗</span></div><p>VAR 如何拿下 NeurIPS 最佳论文</p></div>
+    <a class="clip" href="https://www.douyin.com/video/7702075256118316298" target="_blank" rel="noopener"><div class="v"><video data-auto src="media/site/gen06-rl.mp4" poster="media/site/gen06-rl.jpg" muted loop playsinline preload="metadata"></video><span class="play">抖音看有声版 ↗</span></div><p>RL 怎么用到生图模型上？</p></a>
+    <a class="clip" href="https://www.douyin.com/video/7703591194940509481" target="_blank" rel="noopener"><div class="v"><video data-auto src="media/site/distill-12.mp4" poster="media/site/distill-12.jpg" muted loop playsinline preload="metadata"></video><span class="play">抖音看有声版 ↗</span></div><p>蒸馏怎么让生图只走 4 步？</p></a>
+  </div>
+  <p class="reel-note">上面每一条都是用它做出来、已经发出去的。画面全部是 agent 用 HTML 写的动效，点开去抖音听有声完整版。</p>
+
+  <div class="wrap">
+    <div class="paths">
+      <a class="path" href="#samples"><span class="who">如果你想自己做视频</span><h3>先看片子，再看要花多少</h3><p>样片、一条要多久花多少、7 道工序你要拍板什么、两分钟安装。</p><span class="go">从样片开始</span></a>
+      <a class="path" href="#builders"><span class="who">如果你在做 AI 视频工具、或在看这条赛道</span><h3>模型现在卡在哪，我们怎么绕</h3><p>这条流水线做下来，我们对「让 agent 做视频」的 5 个判断，每条附仓库里的出处。</p><span class="go">直接看判断</span></a>
+    </div>
+  </div>
+</header>
+
+<section id="samples"><div class="wrap">
+  <div class="head">
+    <div class="kicker">换个题材、换个画风</div>
+    <h2>不只讲 AI：历史、财经、心理也能做</h2>
+    <p class="sub">下面三条各 20 秒，都从一句选题开始由 agent 做完。角落的圆形头像是「头像主持人」，说话时会跳动，不想露脸时用它代替真人。点开听有声版。</p>
+  </div>
+  <div class="demos">
+    <a class="clip" href="media/demos/history.mp4" data-lb><div class="v"><video data-auto src="media/site/history.mp4" poster="media/site/history.jpg" muted loop playsinline preload="metadata"></video><span class="tag">历史</span><span class="play">▶ 播放有声版</span></div><p>赤壁之战：八十万大军怎么输给几万人</p></a>
+    <a class="clip" href="media/demos/finance.mp4" data-lb><div class="v"><video data-auto src="media/site/finance.mp4" poster="media/site/finance.jpg" muted loop playsinline preload="metadata"></video><span class="tag">财经</span><span class="play">▶ 播放有声版</span></div><p>英伟达：营收翻倍，股价为何还跌</p></a>
+    <a class="clip" href="media/demos/psych.mp4" data-lb><div class="v"><video data-auto src="media/site/psych.mp4" poster="media/site/psych.jpg" muted loop playsinline preload="metadata"></video><span class="tag">心理</span><span class="play">▶ 播放有声版</span></div><p>乌合之众：聪明人一进人群为什么变笨</p></a>
+  </div>
+
+  <div class="cost" aria-label="做一条要什么">
+    <div><b>约 1 小时</b><span>做一条的总时长。大部分时间 agent 自己跑，你只在交付处看。</span></div>
+    <div><b>7 <small>次点头</small></b><span>每道工序交一个页面，你说「可以」才往下。改稿最便宜，所以先定稿。</span></div>
+    <div><b>0 <small>元额外</small></b><span>订阅之外默认不花钱：配音用免费机器声。声音克隆、对口型可选，按用量付费。</span></div>
+    <div><b>Mac / Linux</b><span>Windows 用 WSL。要一个能用 Claude Code 或 Codex 的订阅。</span></div>
+  </div>
+</div></section>
+
+<section class="paper" id="pipeline"><div class="wrap">
+  <div class="head">
+    <div class="kicker">7 道工序</div>
+    <h2>问题在最便宜的那一步就拦下</h2>
+    <p class="sub">「一句话出片」一次生成整条，哪里不对只能整条重来。这里反过来：改稿最便宜，改画面次之，重新配音最贵。所以先把讲什么定死，再动画面，最后才配音渲染。</p>
+  </div>
+  <div class="track">
+    <div class="st gate"><i>1</i><h4>选题判断</h4><p>讲什么、给谁看、值不值得做</p><span class="you">你定：做不做</span></div>
+    <div class="st gate"><i>2</i><h4>审稿定主线</h4><p>一句话主线；每个数字都有出处</p><span class="you">你定：主线和稿子</span></div>
+    <div class="st gate"><i>3</i><h4>分镜</h4><p>三版风格并排，选一版再出关键帧</p><span class="you">你定：画风</span></div>
+    <div class="st"><i>4</i><h4>观众试映</h4><p>几个 AI 各扮一类观众，标出哪句想划走</p><span class="you">你看：哪句被点名</span></div>
+    <div class="st"><i>5</i><h4>开头动效</h4><p>第 0 秒开口，5 秒内摆出问题</p><span class="you">你看：前 5 秒</span></div>
+    <div class="st"><i>6</i><h4>整片动效</h4><p>网页里直接播，满意了才渲染</p><span class="you">你看：整片预览</span></div>
+    <div class="st"><i>7</i><h4>配音出片</h4><p>配音配乐出片；另一个模型看片答题</p><span class="you">你拿到：成片</span></div>
+  </div>
+  <div class="costline"><span><b>← 改起来便宜</b>　改一句稿子</span><span>改一屏画面</span><span>重新配音、重渲染　<b>改起来贵 →</b></span></div>
+
+  <div class="shots">
+    <div class="shot" data-zoom="media/pages/overview.jpg"><div class="img"><img src="media/pages/overview.jpg" alt="选题概览页：一句话主线、事实表、幕列表" loading="lazy"></div><div class="cap"><span class="n">工序 ① ②</span><br><b>选题概览页</b><p>一屏看完：主线是哪一句、观众是谁、用了哪些事实和出处、每幕多长。先确认方向没跑偏。</p></div></div>
+    <div class="shot" data-zoom="media/pages/storyboard.jpg"><div class="img"><img src="media/pages/storyboard.jpg" alt="分镜页：每句口播配一张真实画面" loading="lazy"></div><div class="cap"><span class="n">工序 ③</span><br><b>分镜页</b><p>每句口播配一张从真实动效里截的画面，写清这一屏怎么动。哪里不对，直接说「第几句」。</p></div></div>
+  </div>
+</div></section>
+
+<section id="quality"><div class="wrap">
+  <div class="head">
+    <div class="kicker">出片前的自动检查</div>
+    <h2>交给你之前，先自己挑一遍毛病</h2>
+    <p class="sub">能用代码判的不留给人：第 0 秒有没有开口、有没有空屏和卡住的画面、字有没有出界、多音字有没有读错。过不了就自己返工，清零了再给你看。</p>
+  </div>
+  <div class="q">
+    <div class="layers">
+      <div class="layer"><b>程序检查<em>40 项：28 项已能跑，6 项部分</em></b><p>纯代码，不用模型：第 0 秒开口、首帧黑屏、空屏、画面卡住、字太多、安全区、多音字读音、断句、语速、交接闪候选、重渲染逐帧比对、页面文字与数字核对、转场统计、镜头节奏与标注几何。其余写好了阈值，脚本陆续补。</p></div>
+      <div class="layer"><b>逐条核对<em>按这期稿子生成</em></b><p>把这期的知识点列成清单，逐条看「讲到没有、讲对没有、演出来没有」。再让另一个模型只看成片做 8～15 道选择题，答不上来就是没讲清。</p></div>
+      <div class="layer"><b>人工 / 模型审看<em>24 项</em></b><p>开头抓不抓人、大白话、画面、故事性、声音。用来找问题，不用来定生死。</p></div>
+    </div>
+    <div>
+      <div class="vidcard"><video data-auto src="media/anim/gate.mp4" poster="media/anim/gate.jpg" muted loop playsinline preload="metadata"></video><p>没开口、空屏一帧，都会被拦下。</p></div>
+      <div class="vidcard"><video data-auto src="media/anim/partial-render.mp4" poster="media/anim/partial-render.jpg" muted loop playsinline preload="metadata"></video><p>画面每一帧都是算出来的。改一句话只重渲那一段，拼接处逐帧比对。</p></div>
+    </div>
+  </div>
+
+  <div class="bugs">
+    <h3>常见毛病，看到什么 → 多半因为 → 怎么改</h3>
+    <p class="s">节选自仓库里的<a href="https://github.com/lifei68801/e2e-video-generation/blob/main/skills/e2e-video-generation/references/07-毛病对照表.md">毛病对照表</a>，每条都附了一句能直接复制给 agent 的返工指令。</p>
+    <table class="bt">
+      <thead><tr><th>看到什么</th><th>多半因为</th><th>怎么改</th></tr></thead>
+      <tbody>
+        <tr><td>看完前 5 秒，不知道要讲什么问题</td><td>开场先铺背景、先交代概念，问题放在了后面</td><td>把全片最尖锐的问题提到第一句，用一个具体的反常结果引出</td></tr>
+        <tr><td>一屏全是字，像一页幻灯片</td><td>把整句口播抄到了屏幕上</td><td>屏幕只放标签和数字，整句交给字幕；概念改成图形、位置、流程</td></tr>
+        <tr><td>口播说到某个词，画面上对应的东西还没出现</td><td>动画按固定时间排，没对齐配音的实际时间</td><td>配音定稿后按逐字时间重排，落在这个词前 0.2 秒到后 0.1 秒内</td></tr>
+        <tr><td>多音字读错，英文缩写念糊</td><td>文字转语音没有上下文</td><td>加进发音表，配音前自动替换；配音后听写对比，清零才交</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div></section>
+
+<section id="install"><div class="wrap">
+  <div class="head">
+    <div class="kicker">适合谁</div>
+    <h2>做知识讲解的人，都能把「图解」交给它</h2>
+  </div>
+  <div class="fit">
+    <div><b>科普和原理讲解</b><p>AI、科技、历史、经济、心理、健康都行，流程和检查不挑领域。</p></div>
+    <div><b>不想露脸的人</b><p>全程动效加配音，角落可以放一个会跳动的头像主持人。</p></div>
+    <div><b>真人口播博主</b><p>录一次几十秒的出镜底片，开场、转折、收尾自动对口型露脸。</p></div>
+    <div><b>没有剪辑团队的人</b><p>成片、封面、标题、文案一起给你，发布留给你自己。</p></div>
+  </div>
+  <p class="no">不太适合：纯实拍、Vlog、街采，以及需要逐帧手工精修特效的商业片。</p>
+
+  <div class="install">
+    <div class="box rec"><h3>方式一：让 AI 帮你装<em>推荐</em></h3><p>把这句话复制给 Claude Code 或 Codex。</p><button class="copy" data-copy="agent">复制</button><pre id="c-agent">从 https://github.com/lifei68801/e2e-video-generation 安装 e2e-video-generation 这个 skill，装好后运行 vk doctor 告诉我还缺什么，并帮我补齐。</pre></div>
+    <details class="box"><summary><h3 data-more="展开 ▾">方式二：自己装（会用命令行的话）</h3></summary><p>需要 Node 22+、Python 3.10+、ffmpeg，缺了 vk doctor 会告诉你。</p><button class="copy" data-copy="shell">复制</button><pre id="c-shell">git clone https://github.com/lifei68801/e2e-video-generation.git
+ln -s "$PWD/e2e-video-generation/skills/e2e-video-generation" ~/.claude/skills/e2e-video-generation
+./e2e-video-generation/skills/e2e-video-generation/scripts/vk doctor</pre></details>
+  </div>
+  <p class="after">装好后跟 agent 说：<code>做一条讲 ××× 的知识视频</code>　没用过命令行？看<a href="https://github.com/lifei68801/e2e-video-generation/blob/main/docs/上手指南.md">上手指南</a>，Mac 和 Windows 各一套。</p>
+</div></section>
+
+<section class="paper" id="builders"><div class="wrap">
+  <div class="head">
+    <div>
+      <div class="kicker">给做 AI 视频工具、看这条赛道的人</div>
+      <h2>做下来，我们对 agent 做视频的 5 个判断</h2>
+      <p class="sub">这条流水线为什么拆成 7 道、哪几步非要人拍板，本身就是一份「模型现在哪里还不行」的清单。下面每条都标了仓库里的出处，可以自己去核。</p>
+    </div>
+    <p class="aside">都是一个人做内容时的实测和观察，归类是作者自己做的，没做统计检验，当线索用，不当结论。</p>
+  </div>
+  <div class="finds">
+    <div class="find"><span class="num">01</span><h3>难的是「讲什么」，不是「画出来」</h3><p>回看人给的修改意见，大头落在定主线和讲什么，其次是视觉；格式、事实、做坏、配音读错这几类只占一成多，本来就该由工具在给人看之前清掉。</p><p class="so"><b>所以</b>人只在选题、主线、画风上拍板，查错尽量写成脚本。</p><p class="op"><b>缺口</b>帮人想清楚「这期讲什么、给谁看」的工具，比更好看的画面更稀缺。</p><span class="src">出处：<a href="https://github.com/lifei68801/e2e-video-generation/blob/main/docs/自媒体运营经验.md">docs/自媒体运营经验.md</a> 第 31 条</span></div>
+    <div class="find"><span class="num">02</span><h3>规则塞进生成提示，片子反而变差</h3><p>把一长串规则放进写稿、做画面的提示里，agent 会把新要求理解成「在旧版上换皮」，连续几轮做出同一个样子。</p><p class="so"><b>所以</b>生成时只给主线、每幕要让观众看懂什么、规格；规则只在验收时用。</p><p class="op"><b>缺口</b>能同时守住一长串约束、又不把产出收敛成一个样子的生成。</p><span class="src">出处：<a href="https://github.com/lifei68801/e2e-video-generation/blob/main/skills/e2e-video-generation/references/06-checklist.md">06-checklist.md</a> 开头「它只用于验收」</span></div>
+    <div class="find"><span class="num">03</span><h3>模型打分预测不了流量</h3><p>让模型扮观众，给出的质量分、完播和点赞概率，实测和线上数据基本无关，分数都挤在中间。它真正有用的是指出「第几句想划走、哪个词没听懂」。</p><p class="so"><b>所以</b>AI 观众试映只当镜子，不当评委；只信多个角色反复点名的句子。</p><p class="op"><b>缺口</b>和真实观众行为对得上的观众模拟。</p><span class="src">出处：<a href="https://github.com/lifei68801/e2e-video-generation/blob/main/skills/e2e-video-generation/references/10-观众模拟.md">10-观众模拟.md</a> 第 6 节</span></div>
+    <div class="find"><span class="num">04</span><h3>视觉模型还看不懂「动」</h3><p>看静帧会把左右方位看反，数不对是第几句，看不到动效就脑补「它会怎么动」。动效好不好，目前只能人看预览。</p><p class="so"><b>所以</b>每张图前标好句号和字幕再给模型；动效验收留给人。</p><p class="op"><b>缺口</b>能看懂动效时序、判断「这一下动得对不对」的视频理解。</p><span class="src">出处：<a href="https://github.com/lifei68801/e2e-video-generation/blob/main/skills/e2e-video-generation/references/10-观众模拟.md">10-观众模拟.md</a> 第 5 节「已知会误判的地方」</span></div>
+    <div class="find wide"><span class="num">05</span><h3>能写成代码的，就别交给模型判</h3><p>64 条验收清单里，40 条是纯代码就能判的硬项（开口时间、空屏、卡住、字多、读音、语速…），其中 28 条已经能跑、6 条部分能跑，6 条写好了阈值、脚本待补。画面是 HTML 动效，每一帧都能重算，所以改一句只重渲那一段，拼接处逐帧比对。</p><p class="so"><b>所以</b>先跑程序检查清零，再花模型和人的注意力。我们选 HTML 动效而不是视频生成，一个原因就是可重算、可局部改。</p><p class="op"><b>缺口</b>可复现、能局部修改的视频生成；以及把剩下 6 条检查做成通用工具。</p><span class="src">出处：<a href="https://github.com/lifei68801/e2e-video-generation/blob/main/skills/e2e-video-generation/references/06-checklist.md">06-checklist.md</a> 第一部分（A01–A40，每条标了已有 / 待实现）、<a href="https://github.com/lifei68801/e2e-video-generation/blob/main/skills/e2e-video-generation/references/07-毛病对照表.md">07-毛病对照表.md</a></span></div>
+  </div>
+
+  <div class="split">
+    <div><h4>交给模型</h4><ul style="--c:var(--acc)"><li>写稿、改稿</li><li>写 HTML 动效</li><li>配音、配乐、封面、文案</li><li>扮观众挑毛病</li></ul></div>
+    <div><h4>交给代码</h4><ul style="--c:#2f7d5b"><li>开口时间、首帧黑屏</li><li>空屏、卡住、字太多</li><li>读音、断句、语速</li><li>局部重渲、拼接比对</li></ul></div>
+    <div><h4>留给人</h4><ul style="--c:var(--ink)"><li>选题和主线</li><li>画风三选一</li><li>动效看着顺不顺</li><li>最后点「发布」</li></ul></div>
+  </div>
+
+  <div class="talk"><p><b>开源协作</b>每一步的输入输出都是公开的文件格式，欢迎在 GitHub 上开 Issue 交流。</p><a class="btn" href="https://github.com/lifei68801/e2e-video-generation/issues">去 GitHub 聊聊</a></div>
+</div></section>
+
+<section class="paper" id="faq" style="border-top:1px solid var(--pline)"><div class="wrap">
+  <div class="head"><div class="kicker">常见问题</div><h2>常见问题</h2></div>
+  <div class="faq">
+    <details open><summary>不会写代码能用吗？</summary><p>能。代码由 agent 写，你只在 7 道工序的交付处看页面、拍板。需要会装 Claude Code 或 Codex，<a href="https://github.com/lifei68801/e2e-video-generation/blob/main/docs/上手指南.md">上手指南</a>里有逐步说明。</p></details>
+    <details open><summary>要花多少钱？</summary><p>仓库免费。你需要一个能用 Claude Code 或 Codex 的订阅；默认配音是免费的机器声。想用自己的声音（MiniMax 声音克隆）或加对口型小窗（sync-3），按用量付费，都是可选的。</p></details>
+    <details><summary>只能做 AI 题材吗？</summary><p>不是。上面就有历史、财经、心理的样片，流程和检查对任何知识讲解都适用。</p></details>
+    <details><summary>做一条要多久？</summary><p>约 1 小时。7 道工序每道停一次等你点头，其余时间 agent 自己跑。</p></details>
+    <details><summary>和一句话出片的 AI 视频工具有什么区别？</summary><p>一句话出片一次生成整条，不对只能整条重来。这里每道工序单独交付、单独把关，问题在最便宜的一步就被拦下；画面是按这期内容现写的 HTML 动效，不是套固定模板，也不用视频生成模型。</p></details>
+    <details><summary>片子能直接发吗？</summary><p>能。成片、封面、标题、文案都会给你，发布这一步留给你自己。</p></details>
+  </div>
+</div></section>
+
+<section class="final"><div class="wrap">
+  <h2>觉得有用，点个 Star</h2>
+  <p class="sub">Star 能让更多做知识内容的人看到它，也是我继续更新的动力。有问题和想法，欢迎去仓库提 Issue。</p>
+  <div class="ctas">
+    <a class="btn primary" href="https://github.com/lifei68801/e2e-video-generation" data-star><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>Star e2e-video-generation</a>
+  </div>
+</div></section>
+<footer>样片中的论文插图、模型演示片段版权归原作者，仅作展示。</footer>
+
+<div class="lb" id="lb"><button aria-label="关闭">×</button></div>
+<div class="toast" id="toast"></div>
+<script src="site.js"></script>
+</body>
+</html>

@@ -1,0 +1,425 @@
+#!/usr/bin/env python3
+"""vk — 讲解视频工具箱（e2e-video-generation）。
+
+  vk studio [--root 作品目录]       多作品网页工作台，视频七步和本地收件箱
+  vk doctor                       查环境：node / python / ffmpeg / hyperframes / edge-tts，以及可选配音引擎的 key
+  vk new <名字> [选项]             起一个 HyperFrames 画面项目 + BRIEF + 系列包（字幕条、片尾卡、配色、计时和预览工具）
+  vk voice [项目]                  整稿配音（默认 edge-tts，免费），逐句校准语速、排停顿，并按真实时长重排 timing.json
+  vk voices [项目]                 列出候选音色、试听、写入项目默认声线
+  vk voice-clone <录音> | --status <ID>  复刻自己的音色：检查录音、注册、查状态、写项目/本机默认
+  vk voice-qa <人声成片> | ref …   配音合格线验收；ref 量一位参考主播，生成合格线（见 references/05-配音配乐.md）
+  vk check script|opening|video …  三档自查：稿子（配音前）/ 开头（第 0 秒开口、第一帧、可选观众检查）/ 成片
+  vk viewer script|opening|frames|panel …  观众模拟（要模型；--dry-run 只看提示词，见 references/10-观众模拟.md）
+  vk pages overview|script|styles|storyboard|panel|cover|workbench [项目]  出给人看的页面：选题概览 / 文案台 / 三版风格 / 分镜页 / 试映报告 / 封面（写到 项目/pages/），workbench 是把它们和动效预览、成片放在一起切 tab 的工作台（项目/workbench.html，其他页面出完自动刷新）
+  vk serve [项目] [--port 8765]    本地服务（127.0.0.1）：用 http://127.0.0.1:端口/workbench.html 打开工作台，页面上「提交意见」直达 agent
+  vk inbox [项目] --wait [--apply] 阻塞到工作台发来新消息，打印并标记已读；--reply "一句话" 给页面回执
+  vk sync [项目]                   一处改、处处改：script.md ↔ timing.json 谁新以谁为准，再刷新字幕和速览（不花钱）
+  vk status [项目]                 每一步（文案 → 分镜 → 动效速览 → 配音 → 成片）是不是最新，落后的说原因和该跑什么
+  vk preview [项目]                打成单文件 preview.html（动效预览，不是渲染）
+  vk sample [项目] [--from 秒] [--to 秒]  先渲一小段样片（默认 0–3 秒）到 renders/sample.mp4，检查首帧和转场
+  vk timeline [项目]               生成 materials/timeline.json 运行时时间线 IR（A20/A21 与 golden 检查读它）
+  vk lipsync <项目>                真人出镜对口型（sync-3，收费、要 --yes；--placeholder 免费占位）
+  vk render [项目]                 用 HyperFrames 渲染整片到 renders/master.mp4（带 --keyframe-interval 1，方便分段重渲）
+  vk render-seg <项目> --from 秒 --to 秒   只重渲一段，无损换回成片，并在接缝处和原片比对
+  vk qa <成片>                     L1 程序检查：规格、空屏/冻结、运动活跃度、交接闪候选、旁白覆盖、响度、源码确定性、重渲染比对（--against）、时间线节奏与标注几何……
+  vk deliver <成片>                配乐 + 响度归一出片，出完跑 qa --final
+
+每个子命令都支持 -h。环境变量和 key 见仓库根的 .env.example。
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from common import (DEFAULT_SERIES, SKILL, TEMPLATES, STYLES, SCRIPTS, Report, find_project, hf_cmd, load_env, load_series,
+                    load_timing, require_local_gsap, run, seed_audio_key, volc_key, without_preview)  # noqa: E402
+import idcheck  # noqa: E402
+
+PREVIEW_NODE_DEPS = {"gsap": "3.15.0", "subset-font": "2.9.0"}   # 与根 package.json 对齐；项目本地 npm install
+
+
+def passthru(script, argv):
+    sys.exit(subprocess.run([sys.executable, str(SCRIPTS / script), *argv]).returncode)
+
+
+# ------------------------------------------------------------------ doctor
+def doctor(a):
+    r = Report()
+    py = sys.version_info
+    (r.ok if py >= (3, 9) else r.fail)("python", f"{py.major}.{py.minor}.{py.micro}" + ("" if py >= (3, 9) else "（要 ≥ 3.9）"))
+    try:
+        import numpy
+        r.ok("numpy", numpy.__version__)
+    except ImportError:
+        r.fail("numpy", "没装：pip install numpy（vk qa / lint 要用）")
+    try:
+        import PIL
+        from playwright.sync_api import sync_playwright  # noqa: F401
+        r.ok("timeline", f"playwright + Pillow {PIL.__version__}")
+    except ImportError:
+        r.warn("timeline", "没装 Playwright 或 Pillow：A20/A21 需要 pip install -e \".[browser]\" 和本机 Chrome/Edge")
+    node = shutil.which("node")
+    if not node:
+        r.fail("node", "没装：HyperFrames 要 Node.js ≥ 22（https://nodejs.org）")
+    else:
+        v = run([node, "-v"]).stdout.strip()
+        m = re.match(r"v(\d+)", v)
+        (r.ok if m and int(m.group(1)) >= 22 else r.fail)("node", v + ("" if m and int(m.group(1)) >= 22 else "（HyperFrames 要 ≥ 22）"))
+    (r.ok if shutil.which("npx") else r.fail)("npx", shutil.which("npx") or "没找到（随 Node.js 一起装）")
+    for t in ("ffmpeg", "ffprobe"):
+        p = shutil.which(t)
+        (r.ok if p else r.fail)(t, p or f"没装：{t} 是出片和全部检查的基础（brew install ffmpeg / apt install ffmpeg）")
+    if shutil.which("ffmpeg"):
+        flt = run(["ffmpeg", "-hide_banner", "-filters"]).stdout
+        for f in ("loudnorm", "ebur128", "silencedetect", "concat"):
+            if not re.search(rf"\b{f}\b", flt) and f != "concat":
+                r.fail("ffmpeg", f"缺滤镜 {f}：换一个完整编译的 ffmpeg")
+        enc = run(["ffmpeg", "-hide_banner", "-encoders"]).stdout
+        (r.ok if "libx264" in enc else r.warn)("ffmpeg", "libx264 编码器" + ("在" if "libx264" in enc else "不在：分段重渲需要它"))
+    if node and shutil.which("npx"):
+        try:
+            x = subprocess.run([*hf_cmd(), "--help"], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60,
+                               env={**os.environ, "npm_config_offline": "true"})
+            ok = x.returncode == 0 and "hyperframes" in x.stdout
+        except Exception:  # noqa: BLE001
+            ok = False
+        if ok:
+            r.ok("hyperframes", " ".join(hf_cmd()) + "（已在 npm 缓存里）")
+        else:
+            r.warn("hyperframes", f"{' '.join(hf_cmd())} 还没缓存：第一次 vk new / vk render 时 npx 会联网下载（Chrome 也由它管）")
+    mac = sys.platform == "darwin"
+    if mac:
+        zh = True
+    else:
+        fc = run(["fc-list", ":lang=zh"]) if shutil.which("fc-list") else None
+        zh = bool(fc and fc.returncode == 0 and fc.stdout.strip())
+        if not zh and sys.platform == "win32":
+            fonts = Path(os.environ.get("WINDIR", r"C:\Windows")) / "Fonts"
+            zh = any((fonts / f).exists() for f in ("msyh.ttc", "simsun.ttc", "simhei.ttf", "NotoSansSC-VF.ttf"))
+    (r.ok if zh else r.warn)("中文字体", "系统有中文字体" if zh else "没找到中文字体：Linux 装 fonts-noto-cjk，或在 series.json 填 font_file 并跑 tools/subset-fonts.mjs")
+    try:
+        import edge_tts  # noqa: F401
+        r.ok("edge-tts", "已装（默认配音引擎，要联网）")
+    except ImportError:
+        r.warn("edge-tts", "没装：pip install edge-tts（vk voice 默认引擎；不用它就用 --engine minimax 或自己放 assets/voice/*.mp3）")
+    try:
+        import ocrmac  # noqa: F401
+        r.ok("ocrmac", "已装（字多检查）")
+    except ImportError:
+        r.warn("ocrmac", "可选，仅 macOS：pip install ocrmac；不装就跳过「同屏汉字过多」检查")
+    if shutil.which("codex"):
+        r.ok("Codex CLI", "可用 vk viewer … --codex 选择 GPT-6.3 Astra，需账号有权使用")
+    load_env()
+    r.ok("FAL_KEY", "已设置（可选：minimax 配音、vk lipsync）") if os.environ.get("FAL_KEY") else r.warn("FAL_KEY", "可选：minimax 配音、vk lipsync 对口型才要")
+    if os.environ.get("DEEPSEEK_API_KEY"):
+        r.ok("DEEPSEEK_API_KEY", "已设置（可选：deepseek 配音）")
+    else:
+        r.warn("DEEPSEEK_API_KEY", "可选：--engine deepseek 配音才要（见 .env.example）")
+    if volc_key():
+        r.ok("火山语音 key", "已设置（可选：volcengine 配音）")
+    else:
+        r.warn("火山语音 key", "可选：--engine volcengine 配音才要（VOLCENGINE_API_KEY 或 ARK_VOICE_API_KEY）")
+    if seed_audio_key():
+        r.ok("Seed Audio key", "已设置（可选：seed-audio 配音）")
+    else:
+        r.warn("Seed Audio key", "可选：--engine seed-audio 配音才要（ARK_API_KEY 或 ARK_VIDEO_API_KEY）")
+    if os.environ.get("OPENAI_API_KEY") and os.environ.get("EVG_MODEL"):
+        r.ok("观众检查", f"OPENAI_API_KEY + EVG_MODEL={os.environ['EVG_MODEL']}")
+    else:
+        r.warn("观众检查", "可选：设 OPENAI_API_KEY 和 EVG_MODEL（OPENAI_BASE_URL 可换成任何兼容端点）可用兼容接口，也可选择 --codex")
+    r.show()
+    sys.exit(1 if r.bad else 0)
+
+
+# ------------------------------------------------------------------ new
+def principles():
+    m = re.search(r"<!-- PRINCIPLES:BEGIN -->(.*?)<!-- PRINCIPLES:END -->", (SKILL / "SKILL.md").read_text(encoding="utf-8"), re.S)
+    return m.group(1).strip() if m else ""
+
+
+def add_preview_node_deps(dest):
+    """给新建项目的 package.json 声明本地预览依赖；只写依赖，不自动联网安装。"""
+    pkgf = dest / "package.json"
+    try:
+        pkg = json.loads(pkgf.read_text(encoding="utf-8")) if pkgf.exists() else {
+            "name": dest.name.lower(), "private": True, "type": "module",
+        }
+    except (OSError, ValueError):
+        print(f"△ 读不了 {pkgf}：请手动在 package.json 里加 gsap 和 subset-font")
+        return
+    dev = pkg.get("devDependencies")
+    if not isinstance(dev, dict):
+        dev = {}
+        pkg["devDependencies"] = dev
+    for name, ver in PREVIEW_NODE_DEPS.items():
+        dev.setdefault(name, ver)
+    pkgf.write_text(json.dumps(pkg, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def new(a):
+    if not re.fullmatch(r"[A-Za-z0-9_-]+", a.name):
+        sys.exit("名字只用字母、数字、- 和 _（会当成目录名和 HyperFrames 项目 id）")
+    parent = Path(a.dir).resolve()
+    dest = parent / a.name
+    if dest.exists():
+        sys.exit(f"{dest} 已存在")
+    m = re.fullmatch(r"(\d+)x(\d+)", a.size.lower())
+    if not m:
+        sys.exit("--size 写成 1080x1440 这样")
+    W, H = int(m.group(1)), int(m.group(2))
+    style = STYLES / f"{a.style}.css"
+    if not style.exists():
+        sys.exit(f"没有风格 {a.style}（可用：{', '.join(p.stem for p in sorted(STYLES.glob('*.css')))}）")
+    parent.mkdir(parents=True, exist_ok=True)
+    if a.local:
+        # 只用随仓库分发的骨架。这里不下载依赖、不复制示例口播到正式稿。
+        from common import HF_VERSION
+        dest.mkdir()
+        pkg = {"name": a.name.lower(), "private": True, "type": "module",
+               "scripts": {k: f"npx --yes hyperframes@{HF_VERSION} {k}" for k in ("check", "preview", "render")}}
+        (dest / "package.json").write_text(json.dumps(pkg, indent=2) + "\n", encoding="utf-8")
+    else:
+        r = subprocess.run([*hf_cmd(), "init", a.name, "--non-interactive", "--skip-skills"], cwd=parent, capture_output=True, text=True, encoding="utf-8", errors="replace")
+        if r.returncode or not (dest / "index.html").exists():
+            sys.exit(f"hyperframes init 失败：\n{r.stdout[-1500:]}\n{r.stderr[-1500:]}")
+    add_preview_node_deps(dest)
+    pk = TEMPLATES / "series/default"
+    shutil.copytree(pk / "compositions", dest / "compositions", dirs_exist_ok=True)
+    shutil.copytree(pk / "assets", dest / "assets", dirs_exist_ok=True)
+    shutil.copytree(pk / "tools", dest / "tools", dirs_exist_ok=True)
+    shutil.copy(style, dest / "assets/evg-vars.css")
+    (dest / "assets/fonts.css").write_text("/* tools/subset-fonts.mjs 会写入 @font-face；没有就用系统字体 */\n", encoding="utf-8")
+    for d in ("materials/figures", "assets/voice", "assets/figures", "renders"):
+        (dest / d).mkdir(parents=True, exist_ok=True)
+    cfg = dict(DEFAULT_SERIES, canvas=[W, H], episode=a.ep)
+    if not a.outro:
+        cfg["outro"] = False
+    (dest / "series.json").write_text(json.dumps(cfg, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    idx = (pk / "index.template.html").read_text(encoding="utf-8")
+    for k, v in {"{{W}}": W, "{{H}}": H, "{{FPS}}": cfg["fps"], "{{TITLE}}": a.name}.items():
+        idx = idx.replace(k, str(v))
+    if not a.outro:
+        idx = re.sub(r"\n\s*<!-- 片尾关注卡[^\n]*-->\n\s*<div id=\"outro\"[\s\S]*?</div>", "", idx, count=1)
+        (dest / "compositions/outro.html").unlink()
+    (dest / "index.html").write_text(idx, encoding="utf-8")
+    brief = (TEMPLATES / "BRIEF.md").read_text(encoding="utf-8").replace("{片名}", a.name).replace("{原则}", principles())
+    (dest / "BRIEF.md").write_text(brief, encoding="utf-8")
+    (dest / "REVIEW.md").write_text(f"# REVIEW · {a.name}\n\n对画面的意见只记在这里，只管当期，不进全局规则。\n", encoding="utf-8")
+    shutil.copy(TEMPLATES / "facts.md", dest / "materials/facts.md")
+    if a.local:
+        (dest / "materials/timing.json").write_text('{"total":0,"scenes":[],"lines":[]}\n', encoding="utf-8")
+    else:
+        shutil.copy(TEMPLATES / "timing.example.json", dest / "materials/timing.json")
+    shutil.copy(TEMPLATES / "scene.example.html", dest / "materials/scene.example.html")
+    shutil.copytree(TEMPLATES / "scenes", dest / "materials/scenes", dirs_exist_ok=True)
+    (dest / ".gitignore").write_text("node_modules/\nrenders/\n.evg/\npreview.html\npages/inbox/\nstudio.json\n*.mp4\n*.mp3\n*.wav\n", encoding="utf-8")
+    if not a.local and shutil.which("node"):
+        x = subprocess.run(["node", "tools/sync-timing.mjs"], cwd=dest, capture_output=True, text=True, encoding="utf-8", errors="replace")
+        if x.returncode:
+            print("△ sync-timing 失败：", x.stderr.strip()[:300])
+    print(f"画面项目 -> {dest}")
+    print(f"""接下来：
+  0. cd {dest} && npm install（安装本地 gsap / subset-font；第一次要联网，之后预览不靠 CDN）
+  1. 填 {dest}/BRIEF.md；改 series.json（署名、签名句、头像、画幅……）；
+  2. 把稿子写进 materials/timing.json、事实写进 materials/facts.md（vk check script 查稿子）；
+  3. 确认风格，照 materials/scene.example.html 或 materials/scenes/（explain/compare/flow）在 compositions/ 写分镜，挂到 index.html；
+  4. vk preview 审动效 → 按需 vk voice 后再预览 → vk pages cover → vk render → vk deliver → vk qa --final。""")
+
+
+# ------------------------------------------------------------------ check
+def check(a):
+    import gate, lint, qa, safe_area, script_check, terms  # noqa: E401
+    from common import probe
+    r = Report()
+    if a.tier == "script":
+        proj = find_project(a.target) if Path(a.target).is_dir() else find_project(Path(a.target).parent)
+        tp = Path(a.target) / "materials/timing.json" if Path(a.target).is_dir() else Path(a.target)
+        r.extend(script_check.check(tp, project=proj))
+        for sev, kind, msg in terms.issues(tp):
+            (r.fail if sev == "✗" else r.warn)("发音表", f"{kind} {msg}")
+    else:
+        v = Path(a.target).resolve()
+        if not v.exists():
+            sys.exit(f"没有 {v}")
+        proj = Path(a.project).resolve() if a.project else find_project(v.parent)
+        r.extend(gate.check(v, proj))
+        if a.tier == "video":
+            cfg = load_series(proj)
+            r.extend(lint.report(v, cfg["content_crop"], ocr=not a.no_ocr, skip=qa.outro_range(proj)))
+            pr = probe(v)
+            if pr.get("has_video"):
+                qa.check_safe(r, v, pr, cfg, qa.avatar_full_range(proj))
+    r.show()
+    if a.tier == "opening" and os.environ.get("OPENAI_API_KEY") and os.environ.get("EVG_MODEL"):
+        print("\n—— 观众检查（模型）——")
+        subprocess.run([sys.executable, str(SCRIPTS / "viewer_check.py"), "opening", str(a.target)])
+    sys.exit(1 if r.bad else 0)
+
+
+# ------------------------------------------------------------------ preview / render
+def check_ids(proj):
+    """HyperFrames 会把子 composition 内联进同一文档；重复 id 在预览里看不出来，出片却会错。"""
+    dups = idcheck.duplicate_ids(proj)
+    if dups:
+        sys.exit(idcheck.format_issues(dups))
+
+
+def preview(a):
+    proj = find_project(a.project)
+    if not proj:
+        sys.exit("找不到画面项目")
+    require_local_gsap(proj)
+    check_ids(proj)
+    for s in ("sync-timing.mjs", "build-preview.mjs"):
+        x = subprocess.run(["node", f"tools/{s}"], cwd=proj)
+        if x.returncode:
+            sys.exit(x.returncode)
+    print(f"-> {proj / 'preview.html'}（双击用 Chrome 打开；这是动效预览，不是渲染）")
+    subprocess.run([sys.executable, str(Path(__file__).resolve().parent / "pages.py"), "workbench", str(proj)])   # 刷新工作台
+
+
+def timeline(a):
+    proj = find_project(a.project)
+    if not proj:
+        sys.exit("找不到画面项目")
+    require_local_gsap(proj)
+    check_ids(proj)
+    for s in ("sync-timing.mjs", "build-preview.mjs"):
+        x = subprocess.run(["node", f"tools/{s}"], cwd=proj)
+        if x.returncode:
+            sys.exit(x.returncode)
+    cmd = [sys.executable, str(Path(__file__).resolve().parent / "timeline.py"), str(proj)]
+    if a.browser:
+        cmd += ["--browser", a.browser]
+    if getattr(a, "no_sheet", False):
+        cmd += ["--no-sheet"]
+    rc = subprocess.run(cmd, cwd=proj).returncode
+    if rc == 0:
+        print("-> materials/timeline.json（有 data-annot 时另生成 materials/timeline-sheet.png）\n下一步：vk qa <成片> 会自动读取 A20/A21 的时间线检查")
+    sys.exit(rc)
+
+
+def render(a):
+    proj = find_project(a.project)
+    if not proj:
+        sys.exit("找不到画面项目")
+    require_local_gsap(proj)
+    check_ids(proj)
+    import sync
+    bad = sync.gate(proj)
+    if bad and not a.skip_sync_check:
+        sys.exit("✗ 有上游改动没跟上，先处理再出片（vk status 看详情；确实要出就加 --skip-sync-check）：\n  " + "\n  ".join(bad))
+    cfg = load_series(proj)
+    subprocess.run(["node", "tools/sync-timing.mjs"], cwd=proj, check=True, capture_output=True)
+    out = Path(a.out).resolve() if a.out else proj / "renders/master.mp4"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    cmd = [*hf_cmd(proj), "render", ".", "-o", str(out), "--fps", str(cfg["fps"]), "--quality", a.quality, "--keyframe-interval", "1", "--quiet"]
+    if a.workers:
+        cmd += ["--workers", str(a.workers)]
+    print("$ " + " ".join(cmd))
+    with without_preview(proj):
+        rc = subprocess.run(cmd, cwd=proj).returncode
+    if rc == 0:
+        (proj / "renders/master.json").write_text(json.dumps({"quality": a.quality, "fps": cfg["fps"], "keyframe_interval": 1}) + "\n", encoding="utf-8")
+        print(f"-> {out}\n下一步：vk qa {out}")
+    sys.exit(rc)
+
+
+def sample(a):
+    proj = find_project(a.project)
+    if not proj:
+        sys.exit("找不到画面项目")
+    require_local_gsap(proj)
+    check_ids(proj)
+    if not (proj / "tools/sync-timing.mjs").exists():
+        sys.exit(f"{proj} 不是 E2E 画面项目：缺少 tools/sync-timing.mjs")
+    x = subprocess.run(["node", "tools/sync-timing.mjs"], cwd=proj, capture_output=True, text=True,
+                       encoding="utf-8", errors="replace")
+    if x.returncode:
+        sys.exit(f"sync-timing 失败：\n{x.stdout[-1000:]}\n{x.stderr[-1000:]}")
+    timing = load_timing(proj)
+    if not timing or not timing.get("total"):
+        sys.exit("materials/timing.json 还没有时间轴：先写稿并运行 vk voice（或手动填好 timing）")
+    total = float(timing["total"])
+    t0 = max(0.0, a.t0)
+    if t0 >= total - 1e-6:
+        sys.exit(f"--from {t0:g} 已到或超过总长 {total:g} 秒")
+    t1 = min(total, t0 + 3.0) if a.t1 is None else a.t1
+    if t1 > total + 1e-6:
+        sys.exit(f"--to {t1:g} 超过总长 {total:g} 秒")
+    if t1 - t0 < 0.1:
+        sys.exit("样片区间太短（至少 0.1 秒）")
+    cfg = load_series(proj)
+    out = proj / "renders/sample.mp4"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    cmd = [*hf_cmd(proj), "render", ".", "-o", str(out), "--fps", str(cfg["fps"]),
+           "--start", f"{t0:g}", "--quality", "draft", "--quiet"]
+    if t1 < total - 1e-6:
+        cmd += ["--end", f"{t1:g}"]
+    print(f"样片 [{t0:g}, {t1:g}] 秒 -> {out}")
+    print("$ " + " ".join(cmd))
+    with without_preview(proj):
+        rc = subprocess.run(cmd, cwd=proj).returncode
+    if rc:
+        sys.exit(rc)
+    print(f"-> {out}\n样片只验动效和声音；确认后再跑 vk render .")
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sp = ap.add_subparsers(dest="cmd", required=True)
+    sp.add_parser("studio", add_help=False, help="多作品网页工作台")
+    if sys.argv[1:2] == ["studio"]:
+        app = SKILL.parent.parent / "studio/studio.py"
+        if not app.is_file():
+            sys.exit("多作品工作台需要完整仓库。单独安装 skill 时用 vk serve <项目>。")
+        passthru(app, sys.argv[2:])
+    sp.add_parser("doctor").set_defaults(f=doctor)
+    p = sp.add_parser("new", help="起一个画面项目")
+    p.add_argument("--local", action="store_true", help="从仓库模板离线建空白项目，不安装依赖")
+    p.add_argument("name"); p.add_argument("--dir", default=".", help="放在哪个目录下（默认当前目录）")
+    p.add_argument("--size", default="1080x1440", help="画幅，默认 1080x1440（3:4）；竖屏 9:16 用 1080x1920")
+    p.add_argument("--style", default="dark", help="styles/ 下的配色：dark（默认）/ paper")
+    p.add_argument("--ep", default="01", help="集号"); p.add_argument("--no-outro", dest="outro", action="store_false", help="不要片尾关注卡")
+    p.set_defaults(f=new)
+    p = sp.add_parser("check", help="三档自查")
+    p.add_argument("tier", choices=["script", "opening", "video"]); p.add_argument("target", help="script：timing.json 或项目目录；opening / video：成片")
+    p.add_argument("--project"); p.add_argument("--no-ocr", action="store_true"); p.set_defaults(f=check)
+    p = sp.add_parser("preview"); p.add_argument("project", nargs="?", default="."); p.set_defaults(f=preview)
+    p = sp.add_parser("render"); p.add_argument("project", nargs="?", default="."); p.add_argument("-o", "--out")
+    p.add_argument("--quality", default="looks", help="HyperFrames --quality：draft / looks（默认）/ delivery")
+    p.add_argument("--workers", type=int, help="并行渲染进程数；机器吃紧就调小")
+    p.add_argument("--skip-sync-check", action="store_true", help="跳过一致性闸门（文案、配音必须是最新）"); p.set_defaults(f=render)
+    p = sp.add_parser("sample", help="先渲一小段样片，看首帧和转场")
+    p.add_argument("project", nargs="?", default=".")
+    p.add_argument("--from", dest="t0", type=float, default=0.0, help="起始秒（默认 0）")
+    p.add_argument("--to", dest="t1", type=float, help="结束秒（默认从起点起 3 秒）")
+    p.set_defaults(f=sample)
+    p = sp.add_parser("timeline", help="生成单一时间线 IR（供 A20/A21 与 golden 检查读取）")
+    p.add_argument("project", nargs="?", default=".")
+    p.add_argument("--browser", help="Chrome/Chromium/Edge 可执行文件（默认自动找本机浏览器）")
+    p.add_argument("--no-sheet", action="store_true", help="不生成标注对照联系表")
+    p.set_defaults(f=timeline)
+    for name, script in (("viewer", "viewer_check.py"), ("pages", "pages.py"), ("voice", "voice.py"), ("voices", "voices.py"), ("voice-clone", "voice_clone.py"), ("lipsync", "lipsync.py"), ("render-seg", "render_seg.py"), ("qa", "qa.py"), ("deliver", "deliver.py"), ("serve", "serve.py"), ("inbox", "serve.py"), ("voice-qa", "voice_qa.py")):
+        sp.add_parser(name, add_help=False)
+    for name in ("sync", "status"):
+        sp.add_parser(name, add_help=False)
+    if len(sys.argv) > 1 and sys.argv[1] in ("sync", "status"):
+        passthru("sync.py", sys.argv[1:])
+    if len(sys.argv) > 1 and sys.argv[1] in ("viewer", "pages", "voice", "voices", "voice-clone", "lipsync", "render-seg", "qa", "deliver", "serve", "inbox", "voice-qa"):
+        if sys.argv[1] in ("serve", "inbox"):
+            passthru("serve.py", sys.argv[1:])
+        passthru({"viewer": "viewer_check.py", "pages": "pages.py", "voice": "voice.py", "voices": "voices.py", "voice-clone": "voice_clone.py", "lipsync": "lipsync.py", "render-seg": "render_seg.py", "qa": "qa.py", "deliver": "deliver.py", "voice-qa": "voice_qa.py"}[sys.argv[1]], sys.argv[2:])
+    a = ap.parse_args()
+    a.f(a)
+
+
+if __name__ == "__main__":
+    main()

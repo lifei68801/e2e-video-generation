@@ -1,0 +1,75 @@
+<template>
+  <!-- 页面骨架：一页立问题，一页拆成三点。复制后把 explain / s-explain 换成当前幕 id，
+       挂到 index 的 .clip 上（data-scene 同步）。示例画面基于 1080×1440，内容留在安全区内。
+       所有 id 都带 s-explain- 前缀，避免出片内联后和其他幕撞名。
+       本文件只画画面，口播、字幕和时长仍来自 timing.json 与 index.html。 -->
+  <style>
+    #s-explain-root { position: absolute; inset: 0; overflow: hidden; background: var(--evg-bg); font-family: var(--evg-font-zh); color: var(--evg-ink); }
+    .plate { position: absolute; inset: 0; overflow: hidden; background: var(--evg-bg); }
+    .plate .inner { position: absolute; left: 80px; right: 80px; top: 250px; }
+    .kicker { display: inline-block; padding: 10px 20px; border: 2px solid var(--evg-accent); border-radius: 999px; color: var(--evg-accent); font: 700 28px/1.2 var(--evg-font-zh); letter-spacing: .08em; opacity: 0; }
+    #s-explain-p1 h1 { margin: 36px 0 0; font: 900 82px/1.18 var(--evg-font-zh); letter-spacing: -.02em; }
+    #s-explain-p1 h1 em { font-style: normal; color: var(--evg-accent); }
+    #s-explain-p1 .rule { height: 6px; margin-top: 36px; background: var(--evg-accent); border-radius: 3px; transform-origin: left center; }
+    #s-explain-p1 .sub { margin: 34px 0 0; color: var(--evg-gray-2); font: 500 38px/1.45 var(--evg-font-zh); opacity: 0; }
+    #s-explain-p2 .inner { top: 240px; }
+    #s-explain-p2 h2 { margin: 30px 0 0; font: 900 62px/1.24 var(--evg-font-zh); letter-spacing: -.02em; }
+    #s-explain-p2 .rows { display: flex; flex-direction: column; gap: 18px; margin-top: 44px; }
+    #s-explain-p2 .row { display: grid; grid-template-columns: 92px 1fr; gap: 20px; align-items: start; padding: 24px 26px; border: 2px solid var(--evg-line); border-radius: 22px; background: var(--evg-card); opacity: 0; }
+    #s-explain-p2 .row .no { padding-top: 4px; color: var(--evg-accent); font: 800 34px/1 var(--evg-font-num); }
+    #s-explain-p2 .row .t { font: 800 38px/1.28 var(--evg-font-zh); }
+    #s-explain-p2 .row .s { margin-top: 6px; color: var(--evg-gray-2); font: 400 28px/1.35 var(--evg-font-zh); }
+    #s-explain-p2 .row.accent { border-color: var(--evg-accent); }
+    #s-explain-p2 .foot { margin-top: 32px; color: var(--evg-gray-2); font: 600 30px/1.4 var(--evg-font-zh); opacity: 0; }
+  </style>
+  <div id="s-explain-root" data-composition-id="s-explain" data-width="1080" data-height="1440">
+    <section class="plate" id="s-explain-p1">
+      <div class="inner">
+        <div class="kicker">先看问题</div>
+        <h1>每次重渲，<br>画面都该<em>一模一样</em></h1>
+        <div class="rule"></div>
+        <p class="sub">把它拆开，只看三件事。</p>
+      </div>
+    </section>
+    <section class="plate" id="s-explain-p2" data-transition="push-up" data-transition-duration="0.45">
+      <div class="inner">
+        <div class="kicker">拆开看</div>
+        <h2>时间拨到哪一帧，<br>就只画哪一帧</h2>
+        <div class="rows">
+          <div class="row"><div class="no">01</div><div><div class="t">不录屏</div><div class="s">按时间轴直接取值</div></div></div>
+          <div class="row"><div class="no">02</div><div><div class="t">不用随机数</div><div class="s">同一输入，同一结果</div></div></div>
+          <div class="row accent"><div class="no">03</div><div><div class="t">任意 seek</div><div class="s">每一帧都能单独复现</div></div></div>
+        </div>
+        <div class="foot">所以改一段，只需要重渲那一段。</div>
+      </div>
+    </section>
+  </div>
+  <script>
+    (function () {
+      const S = EVG.scene("explain"), L = EVG.linesOf("explain");
+      const loc = (t) => t - S.t0;
+      const lead = 0.45;
+      const tl = gsap.timeline({ paused: true });
+      EVGMotion.sceneIn(tl, "#s-explain-root", S);
+
+      // 第一帧就有主标题；页内文字只做轻微入场，不靠整页淡入淡出
+      tl.fromTo("#s-explain-p1 .kicker", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" }, 0);
+      tl.from("#s-explain-p1 h1", { y: 34, filter: "blur(6px)", duration: 0.55, ease: "power3.out" }, 0);
+      tl.fromTo("#s-explain-p1 .rule", { scaleX: 0 }, { scaleX: 1, duration: 0.55, ease: "power2.inOut" }, 0.18);
+      tl.fromTo("#s-explain-p1 .sub", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }, 0.3);
+
+      // 第二页在第二句开口前 0.45 秒开始进来；没念到第二句时保留第一页
+      const p2At = Math.max(0.2, Math.min((L[1] ? loc(L[1].t) : S.dur * 0.55) - lead, S.dur - 1.9));
+      EVGMotion.pageIn(tl, "#s-explain-p2", p2At);
+      const inAt = p2At + lead;
+      tl.fromTo("#s-explain-p2 .kicker", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" }, inAt);
+      tl.from("#s-explain-p2 h2", { y: 28, duration: 0.42, ease: "power3.out" }, inAt);
+      tl.fromTo("#s-explain-p2 .row", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.38, stagger: 0.11, ease: "power3.out" }, inAt + 0.12);
+      tl.fromTo("#s-explain-p2 .foot", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.35, ease: "power2.out" }, inAt + 0.5);
+      EVGMotion.pulse(tl, "#s-explain-p2 .row.accent", inAt + 0.78, { times: 1, scale: 1.03 });
+
+      tl.set({}, {}, S.dur);
+      window.__timelines["s-explain"] = tl;
+    })();
+  </script>
+</template>

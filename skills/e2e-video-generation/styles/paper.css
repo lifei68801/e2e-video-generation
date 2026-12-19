@@ -1,0 +1,14 @@
+/* 配色与字体变量（浅色纸感）。vk new --style paper 拷成项目的 assets/evg-vars.css。 */
+:root {
+  --evg-bg: #f6f2ea;
+  --evg-ink: #1d1b18;
+  --evg-gray-1: #4a463f;
+  --evg-gray-2: #7b756a;
+  --evg-gray-3: #a59f93;
+  --evg-accent: #c2410c;
+  --evg-card: #fffdf8;
+  --evg-line: rgba(0, 0, 0, 0.18);
+  --evg-font-zh: "EVG Sans", "PingFang SC", "Noto Sans CJK SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --evg-font-num: "EVG Sans", "Helvetica Neue", Arial, sans-serif;
+  --evg-font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}

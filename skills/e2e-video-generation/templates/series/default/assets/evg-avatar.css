@@ -1,0 +1,5 @@
+/* 真人出镜样式（vk lipsync 写进 index.html 的 <video> 用）。系列包组件；位置和直径由 vk lipsync 按出镜计划写在 style 里。
+   用法：<video class="clip evg-avatar evg-avatar-full|evg-avatar-pip" ...> 直接放在 #root 下，时间写在 <video> 自己身上（外面不套有时间的包裹）。 */
+.evg-avatar { position: absolute; object-fit: cover; background: #000; }
+.evg-avatar-full { inset: 0; width: 100%; height: 100%; }
+.evg-avatar-pip { border-radius: 50%; border: 4px solid var(--evg-ink, #fff); box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35); box-sizing: border-box; }

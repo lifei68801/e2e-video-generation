@@ -1,0 +1,30 @@
+[hidden]{display:none!important}
+.top{gap:10px}.top h2{max-width:42%}
+.top button,.top select{flex-shrink:0}
+select,dialog input,textarea{font:inherit;color:var(--ink);padding:8px 10px;border:1px solid var(--line);background:white;border-radius:7px;max-width:100%}
+textarea{width:100%;resize:vertical;line-height:1.6;display:block}
+textarea:focus,input:focus,select:focus{outline:2px solid #e9ae93;outline-offset:1px}
+#target{font-size:13px;background:#fff}
+.tabs{justify-content:flex-start;overflow-x:auto;height:auto;gap:5px}
+.tab{flex:1;white-space:nowrap;min-height:48px;padding:0 8px;font-size:14px}
+.tab.off{color:#77746f}.tab.on{background:#fff8f1;color:var(--acc);font-weight:650}
+.tab .num{font-size:12px;color:#9e9489;font-variant-numeric:tabular-nums;margin-right:7px}
+.tab .dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#48826b;margin-left:6px;vertical-align:middle}
+.tab.stale .dot{background:var(--acc)}
+#receipt,.step,.sceneFrame,.film,.writer{border:1px solid var(--line);border-radius:10px;background:#fff;padding:16px 18px;margin:0 0 16px}
+.step,#receipt{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+#receipt{font-size:13px;color:#29664a;background:#f2fbf6;margin:8px 0;padding:7px 10px}
+#reply{overflow-wrap:anywhere;max-height:90px;overflow:auto;flex:1}
+.step strong{margin-right:12px;font-size:16px}
+.hint,.writer small,.sceneFrame small,.film small{font-size:13px;color:var(--mute);line-height:1.6}
+.step nav,.switch{display:flex;gap:6px}.switch,.wideBtn{margin-bottom:16px}
+#stageNote{font-size:14px;min-height:41px;background:#fbfbfa}#stageNote:focus{min-height:80px}
+.writer summary{cursor:pointer;font-weight:600}.writer textarea{margin:12px 0}
+.sceneFrame{display:grid;grid-template-columns:180px 1fr;gap:20px;align-items:center}
+.sceneFrame img{border:1px solid var(--line);width:100%;border-radius:6px;cursor:zoom-in}
+.sceneFrame p{line-height:1.7}.film video{width:100%;max-height:62vh;margin-top:12px;background:#1c1d1f;border-radius:8px}
+dialog{border:1px solid var(--line);border-radius:15px;padding:28px 30px;color:var(--ink);width:min(520px,90vw);box-shadow:0 16px 80px #1d100e2b}
+dialog::backdrop{background:rgba(31,35,41,.3)}dialog h2{margin:0 0 14px}
+dialog label,dialog input,dialog textarea{display:block;width:100%;margin:8px 0 14px}dialog footer{display:flex;gap:8px;justify-content:flex-end}
+#createError{color:#a43617;white-space:pre-wrap;font-size:14px}
+@media(max-width:1250px){#side{width:235px}.tab{padding:0 5px}.tab .num{display:none}.top .path{width:0}.pub{grid-template-columns:1fr 320px}}

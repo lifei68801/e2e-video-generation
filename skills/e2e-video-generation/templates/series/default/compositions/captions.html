@@ -1,0 +1,59 @@
+<template>
+  <style>
+    #captions-root { position: absolute; inset: 0; pointer-events: none; }
+    #cap-band { position: absolute; left: 80px; right: 80px; height: 108px; overflow: visible; }
+    .cap-g { position: absolute; left: 0; right: 0; top: 0; height: 108px; display: flex; align-items: center;
+      justify-content: center; text-align: center; opacity: 0; visibility: hidden;
+      font: 700 46px/1.25 var(--evg-font-zh); color: var(--evg-ink); letter-spacing: 0.02em; white-space: nowrap;
+      text-shadow: 0 2px 12px rgba(0,0,0,0.35); }
+    .cap-c { opacity: 0.34; white-space: pre; }
+  </style>
+  <div id="captions-root" data-composition-id="captions" data-width="1080" data-height="1440">
+    <div id="cap-band" data-layout-allow-caption-zone></div>
+  </div>
+  <script>
+    // 字幕条：逐字点亮。位置由 series.json（sync-timing 算出 caption_top）决定；系列包组件，一般不改。
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const band = document.getElementById("cap-band");
+      band.style.top = (EVG.S.caption_top || 1112) + "px";
+      const all = [];
+      EVG.T.lines.forEach((L) => EVG.groups(L, 17).forEach((g) => all.push({ ...g, line: L })));
+      all.forEach((g, i) => {
+        const el = document.createElement("div");
+        el.className = "cap-g";
+        el.id = "cap-g" + i;
+        const inner = document.createElement("span");
+        el.appendChild(inner);
+        // 每条字幕末尾的 ，。；：、 不显示（结尾挂标点观感不好）；？！保留
+        let n = g.chars.length;
+        while (n > 1 && /[，。；：、,.;:]/.test(g.chars[n - 1].c)) n--;
+        const spans = g.chars.slice(0, n).map((ch) => {
+          const s = document.createElement("span");
+          s.className = "cap-c";
+          s.textContent = ch.c;
+          inner.appendChild(s);
+          return s;
+        });
+        band.appendChild(el);
+        const next = all[i + 1];
+        const tin = Math.max(0, g.t0 - 0.06);
+        const prevSame = i > 0 && all[i - 1].line === g.line;
+        const nextSame = next && next.line === g.line;
+        const tout = next ? Math.min(next.t0 - 0.06, g.line.end) : g.line.end;
+        if (tin === 0) gsap.set(el, { visibility: "visible", opacity: 1 }); // 开头钩子：第 0 帧就有字
+        else {
+          tl.set(el, { visibility: "visible" }, tin);
+          // 同一句内换下一段：直接换，不模糊、不渐隐，免得一闪
+          if (prevSame) tl.set(el, { opacity: 1, filter: "blur(0px)" }, tin);
+          else tl.fromTo(el, { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.18, ease: "power3.out" }, tin);
+        }
+        spans.forEach((s, j) => tl.to(s, { opacity: 1, duration: 0.14, ease: "power1.out" }, Math.max(tin, g.chars[j].t)));
+        if (!nextSame) tl.to(el, { opacity: 0, filter: "blur(6px)", duration: 0.12, ease: "power2.in" }, tout - 0.12);
+        tl.set(el, { opacity: 0, visibility: "hidden" }, tout);
+      });
+      tl.set({}, {}, EVG.T.total);
+      window.__timelines["captions"] = tl;
+    })();
+  </script>
+</template>
