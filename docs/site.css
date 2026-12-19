@@ -52,6 +52,10 @@ h1 em{font-style:normal;color:var(--acc)}
 
 /* reel */
 .reel{position:relative;display:grid;grid-template-columns:repeat(6,1fr);gap:18px;margin:40px auto 0;max-width:1120px;padding:0 40px}
+.reel-solo{grid-template-columns:minmax(0,360px);justify-content:center}
+.reel-solo .clip .v{aspect-ratio:3/4}
+.reel-solo .clip .play{opacity:1}
+.reel-solo .clip p,.reel-solo .clip small{text-align:center}
 .clip{position:relative;display:block;text-decoration:none;color:inherit;cursor:pointer}
 .clip .v{position:relative;aspect-ratio:9/16;border-radius:18px;overflow:hidden;background:#000;border:1px solid var(--line);box-shadow:0 30px 60px -20px rgba(0,0,0,.7);transition:transform .25s,border-color .25s}
 .clip:hover .v{transform:translateY(-4px);border-color:#55555e}
@@ -127,6 +131,7 @@ h2{font-size:44px;line-height:1.18;letter-spacing:-.025em;margin:14px 0 18px;fon
 .layer p{font-size:14.5px;color:var(--txt2);margin-top:4px}
 .vidcard{border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:#000}
 .vidcard video{width:100%;aspect-ratio:16/9;object-fit:cover}
+.vidcard img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
 .vidcard p{padding:14px 18px;font-size:14px;color:var(--txt2);background:var(--bg2);border-top:1px solid var(--line)}
 .vidcard+.vidcard{margin-top:18px}
 .bugs{margin-top:72px}

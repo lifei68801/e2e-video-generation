@@ -816,7 +816,7 @@ def main():
             async with sem:
                 for k in range(4):
                     try:
-                        audio = await edge_one(l["_say"], voice, a.rate)
+                        audio = await edge_one(l["_say"], voice, rate)
                         l["_cache"].write_bytes(audio)
                         trim_silence(l["_cache"])
                         if mp3_seconds(l["_cache"]) < 0.3 * plausible(l["_say"]):    # 服务偶尔只回前几个音节
