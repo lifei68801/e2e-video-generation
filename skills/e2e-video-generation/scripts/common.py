@@ -18,6 +18,30 @@ TEMPLATES = SKILL / "templates"
 STYLES = SKILL / "styles"
 REPO = SKILL.parent.parent
 
+
+VOICE_PROFILE = SKILL / "voice-profile.json"
+
+
+def load_voice_profile() -> dict:
+    """读取 skill 级固定配音配置。文件不存在时返回空字典，保持旧的 edge 默认。"""
+    if not VOICE_PROFILE.exists():
+        return {}
+    try:
+        data = json.loads(VOICE_PROFILE.read_text(encoding="utf-8-sig"))
+    except (OSError, json.JSONDecodeError) as exc:
+        sys.exit(f"读不了 {VOICE_PROFILE}：{exc}")
+    if not isinstance(data, dict):
+        sys.exit(f"{VOICE_PROFILE} 必须是 JSON 对象")
+    return data
+
+
+def update_voice_profile(changes) -> dict:
+    """更新本机 voice-profile.json；保留 prompt、语速等其余字段。"""
+    data = load_voice_profile()
+    data.update(changes)
+    VOICE_PROFILE.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return data
+
 # Windows 控制台默认编码可能是 cp1252/cp936，统一按 UTF-8 输出，避免中文/符号报错
 for _stream in (sys.stdout, sys.stderr):
     if hasattr(_stream, "reconfigure"):
@@ -40,7 +64,7 @@ DEFAULT_SERIES = {
     "fps": 30,
     "scene_overlap": 0.0,                  # 幕间交叠秒数（0 = 硬切，0.3–0.5 更顺）；只延长非末幕的挂载时长，不改总长
     "duration_range": [90, 600],           # 成片时长允许区间（秒），06 A32；短 demo 自己改小
-    "voice": {},                           # 配音：engine/voice_id/model 固定项目默认引擎与音色；volcengine 可写 instructions/speed/continuous/similarity_boost；target_rate / comma_pause / sent_pause / scene_pause 调校准与停顿，见 voice.py；空 = 沿用 EVG_DEFAULT_ENGINE，未设置则 edge，默认 6.2 / 0.35 / 0.7 / 1.0
+    "voice": load_voice_profile(),          # 配音：先取 skill 根目录 voice-profile.json；项目 series.json 的 voice 非空时整体覆盖；都没有才沿用 EVG_DEFAULT_ENGINE，未设置则 edge。engine/voice_id/model/instructions/speed/continuous/similarity_boost，以及 target_rate / comma_pause / sent_pause / scene_pause，见 voice.py
     "voice_qa": {},                        # 配音合格线：rate / cv / small_per_min / end_pause / comma_pause，见 voice_qa.py；空 = 默认；vk voice-qa ref 可从参考主播生成
     "safe_area": None,                     # [x0, y0, x1, y1]（像素，按 canvas）；空 = 按画幅给默认值
     "content_crop": [0.04, 0.17, 0.96, 0.75],   # 运动/空屏检查看的内容区（占画面的比例 x0,y0,x1,y1），排除顶栏和字幕带
@@ -159,7 +183,10 @@ def load_series(project) -> dict:
     cfg = dict(DEFAULT_SERIES)
     f = Path(project) / "series.json" if project else None
     if f and f.exists():
-        cfg.update(json.loads(f.read_text(encoding="utf-8")))
+        data = json.loads(f.read_text(encoding="utf-8"))
+        if not data.get("voice"):
+            data.pop("voice", None)     # 空 voice = 继承 skill 的 voice-profile.json
+        cfg.update(data)
     return cfg
 
 

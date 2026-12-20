@@ -39,6 +39,8 @@ description: 通过 E2E 视频工作台制作或修改知识讲解动效视频�
 
 **第 5 步里的声音选择**：先用 `vk voices .` 看当前声线和预置候选；`vk voices . --engine <引擎> --voice <ID> --audition` 试听（收费引擎加 `--yes`），确认后 `--set` 写入项目。想用自己的声音：录 10–60 秒干净人声，`vk voice-clone <录音> --yes --set-project` 会检查录音、注册复刻、查询状态并取回 demo；`--status <ID>` 可查进度，`--set-default` 才改本机默认。收费调用和复刻前先报价、等作者确认。选好后再跑 `vk voice` 配全片。
 
+skill 根目录的 `voice-profile.json` 是固定默认配音配置，包含引擎、音色、模型、语速、连续合成、相似度增强和 `instructions` 口播提示词。`vk new` 会把它写进新项目 `series.json`；`vk voice` 直接沿用；项目没有写 `voice` 或写成 `{}` 时也继承它。项目 `voice` 非空时整体覆盖 profile；没有 profile 才回退本机 `.env`（`EVG_DEFAULT_ENGINE` / `EVG_VOLC_VOICE`），再没有才用免费的 edge。除非作者明确要求，不要为了让配音免费而改用 edge 或其他音色。
+
 **只改几秒时先认时间线。** E2E 的 HyperFrames 项目有母版且时长不变，可用 `vk render-seg . --from 起秒 --to 止秒 --out renders/patch.mp4` 另出候选。独立 Canvas 由 `__cut.frame(t)` 驱动时，先查该项目的样片、分段命令。合封旧分段不会带入新改动。详见 [局部渲染与音轨选择](references/04-动效速查.md#局部渲染与音轨选择)。
 
 <!-- PRINCIPLES:BEGIN -->

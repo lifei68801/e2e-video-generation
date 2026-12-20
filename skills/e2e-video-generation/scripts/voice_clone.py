@@ -24,7 +24,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import voice  # noqa: E402
-from common import REPO, find_project, load_env, volc_key  # noqa: E402
+from common import REPO, VOICE_PROFILE, find_project, load_env, update_voice_profile, volc_key  # noqa: E402
 from voices import update_env_file, write_project_voice  # noqa: E402
 
 BASE = "https://voice.cn-beijing.volces.com/api/v3"
@@ -222,12 +222,18 @@ def apply_result(data, args, project, requested_id, *, ready_only=True):
         write_project_voice(project, "volcengine", speaker, voice.VOLC_DEFAULT_MODEL)
         print(f"已写入项目音色：{Path(project) / 'series.json'}")
     if args.set_default:
+        changes = {
+            "engine": "volcengine",
+            "voice_id": speaker,
+            "model": voice.VOLC_DEFAULT_MODEL,
+        }
         update_env_file(REPO / ".env", {
-            "EVG_DEFAULT_ENGINE": "volcengine",
-            "EVG_VOLC_VOICE": speaker,
-            "EVG_VOLC_MODEL": voice.VOLC_DEFAULT_MODEL,
+            "EVG_DEFAULT_ENGINE": changes["engine"],
+            "EVG_VOLC_VOICE": changes["voice_id"],
+            "EVG_VOLC_MODEL": changes["model"],
         })
-        print(f"已写入本机默认：{REPO / '.env'}")
+        update_voice_profile(changes)
+        print(f"已写入本机默认：{REPO / '.env'}、{VOICE_PROFILE}")
 
 
 def cmd_register(args, key, project):

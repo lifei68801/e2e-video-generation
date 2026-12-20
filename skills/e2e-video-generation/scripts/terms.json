@@ -12,5 +12,8 @@
     "RLHF": "R L H F"
   },
   "ban": {},
-  "names": {}
+  "names": {
+    "循环 Transformer": "循环的Transformer",
+    "循环Transformer": "循环的Transformer"
+  }
 }

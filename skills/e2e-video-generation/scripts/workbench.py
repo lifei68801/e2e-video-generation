@@ -34,7 +34,7 @@ h1{font-size:17px;margin:0;white-space:nowrap}
 .st{font-size:13px;color:var(--mute);max-width:300px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.st.ok{color:#15803d}.st.err{color:#B91C1C}
 button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:5px 12px}
 button.pri{background:var(--ink);color:#fff;border-color:var(--ink)}
-main{max-width:1360px;margin:0 auto;padding:18px 24px 80px}
+main{max-width:1360px;margin:0 auto;padding:28px 24px 80px}
 .pane{display:none}.pane.on{display:block}
 .tip{color:var(--mute);font-size:13px;margin:0 0 14px}
 .miss{max-width:680px;margin:60px auto;padding:22px 28px;background:var(--card);border-left:5px solid #CFCBC3;border-radius:6px}
@@ -100,7 +100,7 @@ iframe.doc{width:100%;border:0;background:#F6F4EF;border-radius:10px;min-height:
 
 EXTRA_CSS = """
 .hd{gap:12px;max-width:1550px}.hd select,details{border:1px solid var(--line);border-radius:8px;background:white;color:inherit;font:inherit;padding:8px}
-.hd select{font-size:13px;max-width:170px}.tab{padding:0 9px;white-space:nowrap;font-size:14px}.hd h1{max-width:170px}
+.hd select{font-size:13px;max-width:170px}.tab{padding:0 9px;white-space:nowrap;font-size:14px}.hd h1{max-width:240px;min-width:0;overflow:hidden;text-overflow:ellipsis}
 details{padding:14px;margin:12px 0}summary{cursor:pointer;font-weight:600}details[open] summary{margin-bottom:14px}
 @media(max-width:1250px){.hd{padding:0 12px;gap:7px}.sum{display:none}.tab{padding:0 6px}.hd h1{max-width:120px}}
 """
@@ -175,6 +175,7 @@ function showDoc(name) {
 $("#tabs").innerHTML = D.tabs.map(t => `<button class="tab${t.ok ? "" : " off"}" data-k="${t.k}">${esc(t.n)}<b id="n-${t.k}" hidden></b></button>`).join("");
 $("#tabs").onclick = e => { const b = e.target.closest(".tab"); if (b) tab(b.dataset.k); };
 $("#ttl").textContent = D.title;
+$("#ttl").title = D.title;
 
 /* ---------- 文案 ---------- */
 function meter() {
@@ -188,7 +189,7 @@ function meter() {
     el.style.borderLeftColor = scol(r.scene);
     const t = el.querySelector(".st"); t.className = "st" + (changed(r) ? " chg" : ""); t.textContent = !r.from ? "新加的" : changed(r) ? "改过" : "原稿";
   });
-  $("#sum").innerHTML = `<b>${tot.toFixed(0)} 秒</b> · ${S.rows.length} 句 · 改过 ${S.rows.filter(changed).length} 句`;
+  $("#sum").innerHTML = `<b>预计 ${tot.toFixed(0)} 秒</b> · ${S.rows.length} 句 · 改过 ${S.rows.filter(changed).length} 句`;
 }
 function renderText() {
   $("#l-text").innerHTML = S.rows.map((r, i) => {

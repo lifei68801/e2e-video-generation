@@ -15,7 +15,7 @@
   6. 再跑一次 sync-timing，让配音按新时间挂进 index.html。出片前 vk deliver 会按合格线验收（vk voice-qa）。
 
 引擎：
-  edge     默认（项目 series.json 的 voice.engine 可覆盖）。edge-tts（pip install edge-tts），微软 Edge 的在线朗读声音，免费、不要 key、要联网。
+  edge     没有 skill 的 voice-profile.json、项目也没指定引擎时的回退引擎。edge-tts（pip install edge-tts），微软 Edge 的在线朗读声音，免费、不要 key、要联网。
            男声 zh-CN-YunxiNeural（默认）、zh-CN-YunjianNeural、zh-CN-YunyangNeural；女声 zh-CN-XiaoxiaoNeural。
   minimax  经 fal 调 MiniMax speech-2.8-hd。要环境变量 FAL_KEY；EVG_MINIMAX_VOICE 指定 voice_id（默认 Wise_Woman）。
             收费（估算约 $0.1 / 千字），所以要加 --yes 才真的合成。克隆声音自己的 voice_id 填进 EVG_MINIMAX_VOICE。
@@ -81,7 +81,7 @@ ENGINE_NAMES = ("edge", "minimax", "deepseek", "volcengine", "seed-audio")
 
 
 def default_engine(cli_engine, cfg):
-    """命令行 --engine 优先，其次项目 voice.engine，其次 EVG_DEFAULT_ENGINE，最后 edge。"""
+    """命令行 --engine 优先，其次项目/skill voice.engine，再次 EVG_DEFAULT_ENGINE，最后 edge。"""
     raw = cli_engine or (cfg.get("voice") or {}).get("engine") or os.environ.get("EVG_DEFAULT_ENGINE") or "edge"
     engine = ENGINE_ALIASES.get(raw, raw)
     if engine not in ENGINE_NAMES:
@@ -676,7 +676,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("project", nargs="?", default=".")
     ap.add_argument("--engine", choices=["edge", "minimax", "deepseek", "volcengine", "volc", "seed-audio", "seedaudio"], default=None,
-                    help="默认取 series.json 的 voice.engine，其次 EVG_DEFAULT_ENGINE，没有则 edge")
+                    help="默认取 series.json / skill voice-profile 的 voice.engine，其次 EVG_DEFAULT_ENGINE，没有则 edge")
     ap.add_argument("--voice", help="edge：声音名；minimax：voice_id；deepseek：stella/tide；volcengine：3.0 音色 ID；seed-audio：音色 ID（云舟 3.0/2.0 等）；不传时取 series.json 的 voice.voice_id / 环境变量 / 内置默认")
     ap.add_argument("--rate", default=None,
                     help="edge 语速，如 +0%%、+12%%、-10%%（默认 +12%%）；minimax 按 1+rate 折成倍速（默认 +12%%）；volcengine 默认 1.0（可用 series.voice.speed / EVG_VOLC_SPEED）；deepseek、seed-audio 忽略")

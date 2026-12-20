@@ -7,5 +7,6 @@ node_modules/
 *.mp3
 !docs/media/**/*.mp4
 .env
+voice-profile.json
 .agents/
 .claude/

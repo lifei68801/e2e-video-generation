@@ -45,7 +45,7 @@
 
 - **选题 → 文案 → 风格 → 分镜 → 动效 → 封面 → 渲染**，七道工序各有输入、输出和确认点。
 - 画面是 HTML 动效，不是套模板，也不是视频生成模型；每一帧可重算，改一句可以只重渲附近片段。
-- 默认配音是免费的 edge-tts；想换音色或用自己的声音，可以走 `vk voices` / `vk voice-clone`。
+- 默认配音按 skill 的 `voice-profile.json`；没有 profile 时用免费的 edge-tts。想换音色或用自己的声音，可以走 `vk voices` / `vk voice-clone`。
 - 人只拍板选题、主线、画风、动效和最终成片；事实核对、格式、声音、字幕、时长、空屏、冻结等交给脚本和模型先查。
 
 ### 七步出片
@@ -193,7 +193,7 @@ VK="$PWD/skills/e2e-video-generation/scripts/vk"
 <details>
 <summary><b>要花多少钱？</b></summary>
 
-仓库本身免费；你需要一个能用 Claude Code 或 Codex 的订阅。默认配音是免费的 edge-tts。收费引擎（DeepSeek TTS、火山 3.0、Seed Audio、声音克隆、对口型）都是可选的，按各自用量计费。
+仓库本身免费；你需要一个能用 Claude Code 或 Codex 的订阅。没有 `voice-profile.json` 时默认配音是免费的 edge-tts。收费引擎（DeepSeek TTS、火山 3.0、Seed Audio、声音克隆、对口型）都是可选的，按各自用量计费。
 </details>
 
 <details>

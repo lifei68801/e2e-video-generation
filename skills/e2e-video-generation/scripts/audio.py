@@ -85,7 +85,7 @@ def mix_bgm(voice_wav, bgm, out_wav, drop_at=None):
 def measure(video):
     """(I LUFS, LRA, 真峰值 dBTP)；没有音轨返回 None。"""
     err = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(video), "-af", "ebur128=peak=true", "-f", "null", "-"],
-                         capture_output=True, text=True).stderr
+                         capture_output=True, text=True, encoding="utf-8", errors="replace").stderr
     i = err.rfind("Summary")
     if i < 0:
         return None

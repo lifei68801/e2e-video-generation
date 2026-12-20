@@ -1,8 +1,8 @@
 /* vk pages 共用样式：overview / storyboard / panel。改这里就改全部页面。 */
 :root{--bg:#f6f4ef;--card:#fff;--ink:#222;--mute:#888;--line:#eee;--accent:#c8651b;--soft:#faf7f2}
 body{margin:0;background:var(--bg);font:15px/1.6 -apple-system,"PingFang SC","Noto Sans SC",sans-serif;color:var(--ink)}
-.w{max-width:1480px;margin:0 auto;padding:40px 56px}
-h1{font-size:32px;margin:0 0 6px}.tag{color:var(--mute);font-size:14px}
+.w{max-width:1480px;margin:0 auto;padding:64px 56px 40px}
+h1{font-size:32px;line-height:1.28;margin:0 0 10px;max-width:1180px;overflow-wrap:anywhere}.tag{color:var(--mute);font-size:14px}
 h2{font-size:17px;margin:26px 0 10px;color:var(--accent)}h3{font-size:14px;margin:14px 0 4px;color:#555}
 .sub{color:#666;margin:10px 0 18px}
 .main{margin:20px 0 22px;padding:16px 22px;background:var(--card);border-left:5px solid var(--accent);font-size:19px}
